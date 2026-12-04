@@ -3316,9 +3316,12 @@ async function pushSelectedItems(orderId) {
 // 南崁自倉出貨登記（黑貓，不走 ibiza）
 // ═══════════════════════════════════════════
 async function registerNankanShipping(orderId) {
-  const num = prompt('請輸入南崁出貨的黑貓托運單號：');
+  const num = prompt('請輸入南崁出貨的黑貓托運單號：\n（多組請用 / 或 , 隔開，例如 1234/5678/9012）');
   if (num === null) return;
-  const tracking = num.trim();
+  // 支援一次貼多個單號：用 / 或 , 或空白／換行隔開 → 拆開、去重、過濾空白，再用 / 接回存回同一欄
+  const nums = num.split(/[\/,，、\s]+/).map(s => s.trim()).filter(Boolean);
+  const uniqueNums = [...new Set(nums)];
+  const tracking = uniqueNums.join('/');
   if (!tracking) { showToast('托運單號不能空白', 'error'); return; }
   showLoading(true);
   try {
@@ -3349,7 +3352,8 @@ async function registerNankanShipping(orderId) {
 
     // 推播通知業務
     if (o.staff_id) {
-      sendPushToStaff(o.staff_id, '🍷 南崁商品已出貨', `訂單 ${o.order_no}｜黑貓單號：${tracking}`, `${location.origin}${location.pathname}?order=${orderId}`);
+      const cntMsg = uniqueNums.length > 1 ? `（${uniqueNums.length} 件）${tracking}` : tracking;
+      sendPushToStaff(o.staff_id, '🍷 南崁商品已出貨', `訂單 ${o.order_no}｜黑貓單號：${cntMsg}`, `${location.origin}${location.pathname}?order=${orderId}`);
     }
     await openOrderDetail(orderId);
     loadAdminOrders();
