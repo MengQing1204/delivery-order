@@ -3159,6 +3159,20 @@ function renderAdminOrders() {
     (o.sale_date||'').toLowerCase().includes(q) ||
     (o.pos_no||'').toLowerCase().includes(q)
   ) : base;
+  // ── 顯示排序：最新在上 ──
+  // 優先用單號內嵌的日期（1203-26120400004 → 261204 = 2026/12/04）排，抓不到再退回建立時間。
+  // 同一天內再依單號字串由大到小，維持「00001、00002 連著」的直覺順序（新的在上）。
+  const _dateKey = (o) => {
+    const m = (o.order_no||'').match(/(\d{6})\d{5}$/);
+    if (m) return m[1];
+    const d = (o.sale_date||o.order_date||o.created_at||'').toString().slice(0,10).replace(/-/g,'');
+    return d ? d.slice(2) : '000000';
+  };
+  filtered.sort((a,b) => {
+    const da = _dateKey(a), db = _dateKey(b);
+    if (da !== db) return db.localeCompare(da);               // 日期新 → 舊
+    return (b.order_no||'').localeCompare(a.order_no||'');     // 同日：單號大 → 小
+  });
   const el = document.getElementById('adminOrdersList');
   if (!filtered?.length) {
     const emptyMsg = q ? `找不到「${escHtml(q)}」的訂單` : (adminCurrentTab==='nankan' ? '目前沒有南崁倉訂單' : '尚無訂單');
