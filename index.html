@@ -274,7 +274,7 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
       <span id="badgeField" style="display:none;background:#D9534F;color:#fff;font-size:12px;font-weight:800;min-width:22px;height:22px;border-radius:11px;padding:0 6px;align-items:center;justify-content:center;margin-right:4px;"></span>
       <div style="font-size:18px;color:#4A6058;">›</div>
     </div>
-    <div onclick="showToast('⚠️ 業績補登暫停新增，資料整理中，僅開放查詢舊紀錄','error');openSalesLogList();" style="background:#fff;border-radius:10px;padding:12px 16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);cursor:pointer;display:flex;align-items:center;gap:12px;">
+    <div onclick="showScreen('salesLogScreen');initSalesLog();" style="background:#fff;border-radius:10px;padding:12px 16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);cursor:pointer;display:flex;align-items:center;gap:12px;">
       <div style="width:36px;height:36px;background:#e0e8f8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📊</div>
       <div style="flex:1;">
         <div style="font-size:13px;font-weight:700;color:#1a1a18;">業績補登</div>
@@ -627,20 +627,13 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
     </div>
 
     <div class="form-section">
-      <div class="form-section-title">📸 匯款截圖 <span style="font-size:12px;color:var(--text2);font-weight:400;">（選填，最多 2 張）</span></div>
+      <div class="form-section-title">📸 匯款截圖 <span style="font-size:12px;color:var(--text2);font-weight:400;">（選填，客人匯款完成的截圖）</span></div>
       <div class="form-row">
         <input type="file" id="foProofFile" accept="image/*" style="display:none;" onchange="onFoProofSelected(this)">
         <button type="button" onclick="document.getElementById('foProofFile').click()" style="width:100%;padding:14px;background:var(--accent-light);border:2px dashed var(--accent);border-radius:10px;font-size:15px;font-weight:700;color:var(--accent);cursor:pointer;font-family:inherit;">
-          📷 匯款截圖 ①
+          📷 選擇 / 拍攝匯款截圖
         </button>
         <div id="foProofPreview" style="margin-top:10px;"></div>
-      </div>
-      <div class="form-row">
-        <input type="file" id="foProofFile2" accept="image/*" style="display:none;" onchange="onFoProofSelected2(this)">
-        <button type="button" onclick="document.getElementById('foProofFile2').click()" style="width:100%;padding:14px;background:var(--accent-light);border:2px dashed var(--accent);border-radius:10px;font-size:15px;font-weight:700;color:var(--accent);cursor:pointer;font-family:inherit;">
-          📷 匯款截圖 ②（第 2 張）
-        </button>
-        <div id="foProofPreview2" style="margin-top:10px;"></div>
       </div>
     </div>
 
@@ -663,7 +656,6 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
   <div class="topbar">
     <button class="topbar-back" onclick="showScreen('homeScreen')">← 返回</button>
     <div class="topbar-title">📋 場外單管理</div>
-    <button class="topbar-action" onclick="exportFieldErpAll()" style="margin-right:6px;">匯鼎新</button>
     <button class="topbar-action" onclick="exportFieldOrderCSV()">匯出CSV</button>
   </div>
   <div style="padding:12px 14px 0;">
@@ -824,7 +816,7 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
     </div>
     <div class="form-section">
       <div class="form-section-title">🧾 訂購人資訊</div>
-      <div class="form-row" style="background:#FFF2F2;border:2px solid #D9342B;border-radius:10px;padding:12px;"><label class="form-label" style="font-size:18px;font-weight:800;color:#D9342B;">⚠️ 實際銷售日期 <span class="req">*</span><div style="font-size:12px;color:#D9342B;font-weight:600;margin-top:2px;">※ 請務必確認！這是「實際賣出那天」，不是今天登入的日期</div></label><input class="form-input" id="saleDate" type="date" style="cursor:pointer;max-width:100%;box-sizing:border-box;-webkit-appearance:none;font-size:20px;font-weight:800;color:#D9342B;border:2px solid #D9342B;background:#fff;"></div>
+      <div class="form-row"><label class="form-label">實際銷售日期 <span class="req">*</span> <span style="font-size:11px;color:var(--text2);font-weight:400;">（展場較晚登入可改成實際銷售那天）</span></label><input class="form-input" id="saleDate" type="date" style="cursor:pointer;max-width:100%;box-sizing:border-box;-webkit-appearance:none;"></div>
       <div class="form-row"><label class="form-label">訂購人姓名 <span class="req">*</span></label><input class="form-input" id="buyerName" placeholder="請輸入訂購人姓名" type="text"></div>
       <div class="form-row"><label class="form-label">訂購人電話 <span class="req">*</span></label><input class="form-input" id="buyerPhone" placeholder="請輸入10碼手機號碼" type="tel" inputmode="numeric" maxlength="10" oninput="validatePhone(this)"><div class="field-hint" id="buyerPhoneHint"></div></div>
     </div>
@@ -849,7 +841,7 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
       <div class="form-row"><label class="form-label">備註</label><textarea class="form-textarea" id="orderNote" placeholder="特殊要求等（選填）"></textarea></div>
     </div>
     <div class="form-section">
-      <div class="form-section-title">📦 訂購品項（最多20項）</div>
+      <div class="form-section-title">📦 訂購品項（最多5項）</div>
       <div class="form-row">
         <label class="form-label">快捷分類</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -872,7 +864,7 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
         </div>
       </div>
       <div class="item-list" id="itemList"></div>
-      <div style="padding:0 16px 12px;"><div style="font-size:12px;color:var(--text2);" id="itemCountHint">已選 0 / 20 項</div></div>
+      <div style="padding:0 16px 12px;"><div style="font-size:12px;color:var(--text2);" id="itemCountHint">已選 0 / 5 項</div></div>
     </div>
   </div>
   <div id="preorderBox" style="display:none;margin:0 16px 4px;padding:12px 14px;background:#FBF2E9;border:1.5px solid #E0A042;border-radius:10px;">
@@ -907,7 +899,7 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
       <div class="form-row"><label class="form-label">備註</label><textarea class="form-textarea" id="editNote" placeholder="特殊要求等（選填）"></textarea></div>
     </div>
     <div class="form-section">
-      <div class="form-section-title">📦 訂購品項（最多20項）</div>
+      <div class="form-section-title">📦 訂購品項（最多5項）</div>
       <div class="form-row">
         <label class="form-label">搜尋商品</label>
         <div class="product-search-wrap" id="editProductSearchWrap">
@@ -946,6 +938,7 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
       <option value="">全部門市</option>
     </select>
     <button class="sync-btn" onclick="syncProducts()">🔄 同步商品</button>
+    <button class="sync-btn" onclick="exportF01Stock()" style="background:#3A6A52;">📦 匯出F01庫存</button>
   </div>
   <div style="padding:10px 14px 0;">
     <button onclick="showScreen('formScreen');initForm();" style="width:100%;padding:12px;background:linear-gradient(135deg,var(--accent),#e8823a);color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">＋ 新增宅配登記</button>
@@ -960,70 +953,22 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
     <button class="admin-tab" onclick="setAdminTab('shipped',this)">已完成</button>
     <button class="admin-tab" onclick="setAdminTab('cancelled',this)">已取消</button>
   </div>
-  <!-- 多選工具列（直式並排、白底簡潔）-->
-  <style>
-    #batchToolbar{--bt-amber:#C98A2E;--bt-amber-soft:#FBF3E4;--bt-brand:#2E5A4B;--bt-red:#C8463C;}
-    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #batchToolbar{--bt-amber:#E0A64B;--bt-amber-soft:#2B2213;--bt-brand:#7FBFA7;--bt-red:#E58A8A;}}
-    :root[data-theme="dark"] #batchToolbar{--bt-amber:#E0A64B;--bt-amber-soft:#2B2213;--bt-brand:#7FBFA7;--bt-red:#E58A8A;}
-    #batchToolbar .bt-cols{display:flex;flex-direction:row;gap:10px;align-items:stretch;flex-wrap:wrap;}
-    #batchToolbar .bt-zone{flex:1 1 170px;min-width:150px;border:1px solid var(--border);border-radius:11px;padding:11px 13px;}
-    #batchToolbar .bt-zone.flow{border-color:color-mix(in srgb,var(--bt-amber) 40%,var(--border));background:var(--bt-amber-soft);}
-    #batchToolbar .bt-label{font-size:12.5px;font-weight:800;color:var(--text2);letter-spacing:.02em;margin-bottom:9px;display:flex;align-items:center;gap:5px;}
-    #batchToolbar .bt-zone.flow .bt-label{color:var(--bt-amber);}
-    #batchToolbar .bt-vcol{display:flex;flex-direction:column;align-items:stretch;gap:3px;}
-    #batchToolbar .bt-hrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
-    #batchToolbar .bt-btn{display:inline-flex;align-items:center;gap:8px;justify-content:flex-start;white-space:nowrap;background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:9px 13px 9px 8px;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;transition:border-color .12s,box-shadow .12s;}
-    #batchToolbar .bt-vcol .bt-btn{width:100%;}
-    #batchToolbar .bt-btn:hover{border-color:var(--bt-brand);box-shadow:0 2px 6px rgba(0,0,0,.08);}
-    #batchToolbar .bt-num{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:var(--bt-amber);color:#fff;font-size:12px;font-weight:800;flex-shrink:0;}
-    #batchToolbar .bt-zone:not(.flow) .bt-num{background:var(--text2);}
-    #batchToolbar .bt-btn.primary{background:var(--bt-brand);border-color:var(--bt-brand);color:#fff;}
-    #batchToolbar .bt-btn.primary .bt-num{background:#fff;color:var(--bt-brand);}
-    #batchToolbar .bt-btn.danger{border-color:color-mix(in srgb,var(--bt-red) 40%,var(--border));color:var(--bt-red);}
-    #batchToolbar .bt-btn.danger .bt-num{background:var(--bt-red);color:#fff;}
-    #batchToolbar .bt-btn.danger:hover{border-color:var(--bt-red);}
-    #batchToolbar .bt-arr{color:var(--bt-amber);font-size:12px;font-weight:800;opacity:.55;text-align:center;line-height:1;}
-  </style>
-  <div id="batchToolbar" style="display:none;padding:13px 14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:8px 14px 0;flex-direction:column;gap:11px;box-shadow:0 1px 4px rgba(0,0,0,.06);width:100%;max-width:470px;">
-    <div style="display:flex;align-items:center;gap:8px;">
-      <span id="batchCount" style="font-weight:800;font-size:14px;color:var(--accent2);background:var(--accent-light);padding:4px 12px;border-radius:999px;"></span>
-      <div style="flex:1;"></div>
-      <button onclick="clearSelection()" style="background:transparent;border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--text2);font-size:13px;cursor:pointer;font-family:inherit;">✕ 取消選取</button>
-    </div>
-    <div class="bt-cols">
-      <!-- 左欄：拋單流程（直式 1↓2↓3）-->
-      <div class="bt-zone flow">
-        <div class="bt-label">🚀 拋單流程（由上往下做）</div>
-        <div class="bt-vcol">
-          <button onclick="batchChangeDate()" class="bt-btn"><span class="bt-num">1</span>批次編ERP單號</button>
-          <span class="bt-arr">↓</span>
-          <button onclick="batchAction('erp')" class="bt-btn"><span class="bt-num">2</span>匯出鼎新</button>
-          <span class="bt-arr">↓</span>
-          <button onclick="batchAction('push')" class="bt-btn primary"><span class="bt-num">3</span>批次拋單</button>
-        </div>
-      </div>
-      <!-- 右欄：其他操作（直式）-->
-      <div class="bt-zone">
-        <div class="bt-label">🔧 其他操作</div>
-        <div class="bt-vcol">
-          <button onclick="batchAction('csv')" class="bt-btn"><span class="bt-num">4</span>匯出CSV</button>
-          <button onclick="batchAction('status')" class="bt-btn"><span class="bt-num">5</span>更新狀態</button>
-          <button onclick="batchAction('delete')" class="bt-btn danger"><span class="bt-num">6</span>批次刪除</button>
-        </div>
-      </div>
-    </div>
+  <!-- 多選工具列 -->
+  <div id="batchToolbar" style="display:none;padding:8px 14px;background:var(--accent);color:#fff;border-radius:8px;margin:8px 14px 0;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span id="batchCount" style="font-weight:700;font-size:14px;"></span>
+    <div style="flex:1;"></div>
+    <button onclick="batchAction('push')" style="background:rgba(255,255,255,0.2);border:none;border-radius:6px;padding:6px 12px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">🚀 批次拋單</button>
+    <button onclick="batchAction('status')" style="background:rgba(255,255,255,0.2);border:none;border-radius:6px;padding:6px 12px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">📋 更新狀態</button>
+    <button onclick="batchChangeDate()" style="background:rgba(255,255,255,0.2);border:none;border-radius:6px;padding:6px 12px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">📅 批次改日期</button>
+    <button onclick="batchAction('csv')" style="background:rgba(255,255,255,0.2);border:none;border-radius:6px;padding:6px 12px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">📥 匯出CSV</button>
+    <button onclick="batchAction('erp')" style="background:rgba(255,255,255,0.95);border:none;border-radius:6px;padding:6px 12px;color:var(--accent2);font-size:13px;font-weight:700;cursor:pointer;">📦 匯出鼎新</button>
+    <button onclick="batchAction('delete')" style="background:rgba(220,50,50,0.7);border:none;border-radius:6px;padding:6px 12px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">🗑️ 批次刪除</button>
+    <button onclick="clearSelection()" style="background:rgba(255,255,255,0.15);border:none;border-radius:6px;padding:6px 10px;color:#fff;font-size:13px;cursor:pointer;">✕</button>
   </div>
   <!-- 全選列 -->
   <div style="padding:6px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);">
     <input type="checkbox" id="selectAllChk" onchange="toggleSelectAll(this.checked)" style="width:18px;height:18px;cursor:pointer;accent-color:var(--accent);">
     <label for="selectAllChk" style="font-size:13px;color:var(--text2);cursor:pointer;">全選</label>
-  </div>
-  <div style="padding:0 14px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-    <span style="font-size:13px;color:var(--text2);font-weight:700;">📅 快速篩選</span>
-    <button onclick="filterByToday()" style="padding:6px 12px;background:var(--accent-light);border:1.5px solid var(--accent);border-radius:16px;font-size:13px;font-weight:700;color:var(--accent);cursor:pointer;font-family:inherit;">今天</button>
-    <input type="date" id="adminDateFilter" onchange="onAdminDateFilter(this.value)" style="padding:6px 8px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;font-family:inherit;cursor:pointer;">
-    <span style="font-size:12px;color:var(--text2);">（依單號日期）</span>
-    <button onclick="clearDateFilter()" id="clearDateBtn" style="display:none;padding:6px 10px;background:var(--surface2);border:1.5px solid var(--border);border-radius:16px;font-size:13px;color:var(--text2);cursor:pointer;font-family:inherit;">✕ 清除日期</button>
   </div>
   <div style="padding:0 14px 8px;"><div style="position:relative;"><span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;">🔍</span><input type="text" id="adminSearchInput" style="width:100%;box-sizing:border-box;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px 10px 36px;font-size:15px;font-family:inherit;outline:none;background:var(--surface);" placeholder="搜尋收件人、電話、訂單號、銷售日(2026-06-29)、POS序號..." oninput="onAdminSearch(this.value)"></div></div>
   <div class="orders-list" id="adminOrdersList"></div>
@@ -1043,25 +988,6 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
     <div style="display:flex;gap:10px;margin-top:16px;">
       <button onclick="closeConfirm()" style="flex:1;padding:14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:inherit;background:var(--surface);cursor:pointer;">返回修改</button>
       <button onclick="doSubmitOrder()" style="flex:2;padding:14px;background:linear-gradient(135deg,var(--accent),#e8823a);color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;">✓ 確認送出</button>
-    </div>
-  </div>
-</div>
-<div class="modal-overlay" id="foConfirmModal">
-  <div class="modal-sheet">
-    <div class="modal-title">📋 請確認場外單內容</div>
-    <div id="foConfirmContent"></div>
-    <div style="display:flex;gap:10px;margin-top:16px;">
-      <button onclick="closeFoConfirm()" style="flex:1;padding:14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:inherit;background:var(--surface);cursor:pointer;">返回修改</button>
-      <button onclick="doSubmitFieldOrder()" style="flex:2;padding:14px;background:linear-gradient(135deg,var(--accent),#e8823a);color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;">✓ 確認登記</button>
-    </div>
-  </div>
-</div>
-<div class="modal-overlay" id="foDoneModal">
-  <div class="modal-sheet">
-    <div id="foDoneContent"></div>
-    <div style="display:flex;gap:10px;margin-top:8px;">
-      <button onclick="foFinishList()" style="flex:1;padding:14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:inherit;background:var(--surface);cursor:pointer;">完成，回清單</button>
-      <button id="foContinueBtn" data-store="" onclick="foContinueNext()" style="flex:2;padding:14px;background:linear-gradient(135deg,var(--accent),#e8823a);color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;">＋ 繼續登下一張</button>
     </div>
   </div>
 </div>
@@ -1089,7 +1015,7 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
 </div>
 
 <script>
-const APP_BUILD = 'p・場外單督導兼業務不漏單';  // ← 只維護這個「版本代號」，日期會自動帶今天的台灣日期
+const APP_BUILD = 'r・修復修改訂單liveStock';  // ← 只維護這個「版本代號」，日期會自動帶今天的台灣日期
 // 顯示用版本號：自動今日台灣日期 + 手動版本代號
 function getAppVersion() {
   const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
@@ -1239,15 +1165,12 @@ async function loadPreorderWhitelist() {
   try {
     const rows = await sb.get('preorder_whitelist', '?is_active=eq.true&select=sku');
     if (Array.isArray(rows)) {
-      // 品號正規化：去前後空格、轉大寫，避免隱藏字元造成比對不到
-      preorderWhitelist = new Set(rows.map(r => String(r.sku||'').trim().toUpperCase()));
-      console.log(`可預購白名單載入：${preorderWhitelist.size} 筆`, [...preorderWhitelist]);
+      preorderWhitelist = new Set(rows.map(r => r.sku));
+      console.log(`可預購白名單載入：${preorderWhitelist.size} 筆`);
     }
   } catch(e) { console.log('白名單載入失敗', e); }
 }
-function isPreorderable(sku) {
-  return preorderWhitelist.has(String(sku||'').trim().toUpperCase());
-}
+function isPreorderable(sku) { return preorderWhitelist.has(sku); }
 const PREORDER_BADGE = '<span class="preorder-badge">預</span>';
 const PREORDER_BADGE_SM = '<span class="preorder-badge sm">預</span>';
 function isPreorderItem(it) { return it?.item_type === 'preorder'; }
@@ -1485,6 +1408,44 @@ async function syncProducts() {
   showLoading(false);
 }
 
+// 📦 匯出 F01 倉所有品號庫存（即時抓 ibiza 最新庫存）→ CSV
+async function exportF01Stock() {
+  if (currentUser?.role !== 'admin') { showToast('只有管理員可匯出', 'error'); return; }
+  if (!confirm('將即時查詢 ibiza F01 倉所有品號庫存再匯出，商品較多時約需 20-40 秒，確定？')) return;
+  showLoading(true);
+  try {
+    // 確保白名單、商品清單都載入（判斷預購/南崁、取得完整品號清單）
+    await loadPreorderWhitelist();
+    await loadNankanWhitelist();
+    const products = await sb.get('products', '?is_active=eq.true&order=sku.asc&select=sku,product_name,is_active');
+    if (!products || !products.length) { showLoading(false); showToast('沒有商品可匯出', 'error'); return; }
+    const skus = products.map(p => p.sku);
+    // 即時抓 ibiza F01 庫存（ibizaGetStock 內部已分批）
+    const stockMap = await ibizaGetStock(skus);
+    // 組 CSV
+    const rows = [['品號', '品名', 'F01庫存', '是否預購', '是否南崁', '狀態']];
+    products.forEach(p => {
+      rows.push([
+        p.sku,
+        p.product_name || '',
+        (stockMap[p.sku] ?? 0),
+        isPreorderable(p.sku) ? '是' : '',
+        isNankan(p.sku) ? '是' : '',
+        p.is_active ? '啟用' : '停用'
+      ]);
+    });
+    const csv = '﻿' + rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Taipei' }));
+    const dateStr = `${today.getFullYear()}${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}`;
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = `F01庫存_${dateStr}.csv`;
+    a.click();
+    showLoading(false);
+    showToast(`✅ 已匯出 ${products.length} 筆品號庫存`, 'success');
+  } catch(e) { showLoading(false); showToast('匯出失敗：' + e.message, 'error'); }
+}
+
 async function loadProducts() {
   try {
     await loadPreorderWhitelist();
@@ -1499,12 +1460,8 @@ function onProductSearch(val) {
   clearTimeout(searchDebounce);
   const dd = document.getElementById('productDropdown');
   if (!val.trim()) { dd.style.display = 'none'; return; }
-  if (formItems.length >= 20) { showToast('最多只能選20項商品'); dd.style.display = 'none'; return; }
-  searchDebounce = setTimeout(async () => {
-    // 保險：白名單若空，即時重載一次（避免登入時沒載到導致可預購抓不到）
-    if (!preorderWhitelist || preorderWhitelist.size === 0) { await loadPreorderWhitelist(); }
-    renderDropdownFromLocal(val.trim());
-  }, 200);
+  if (formItems.length >= 5) { showToast('最多只能選5項商品'); dd.style.display = 'none'; return; }
+  searchDebounce = setTimeout(() => renderDropdownFromLocal(val.trim()), 200);
 }
 
 function renderDropdown(filtered, stockMap, inputEl) {
@@ -1557,10 +1514,9 @@ async function renderDropdownFromLocal(q) {
 
 function addItem(sku, name, stock) {
   if (formItems.find(i => i.sku === sku)) { showToast('此商品已加入'); closeDropdown(); return; }
-  if (formItems.length >= 20) { showToast('最多只能選20項商品'); closeDropdown(); return; }
+  if (formItems.length >= 5) { showToast('最多只能選5項商品'); closeDropdown(); return; }
   const nankanItem = isNankan(sku);
   formItems.push({ sku, name, stock, qty: 1, fulfill_source: nankanItem ? 'nankan' : 'wms' });
-  _itemsCollapsed = false;  // 剛加品項自動展開，確保看得到
   // 選到可預購且無庫存的品項 → 自動顯示預訂單勾選區（南崁品不算預購）
   if (!nankanItem && stock <= 0 && isPreorderable(sku)) {
     const box = document.getElementById('preorderBox');
@@ -1582,39 +1538,16 @@ function closeDropdown() {
 }
 function closeEditDropdown() { const dd = document.getElementById('editProductDropdown'); if (dd) dd.style.display = 'none'; }
 
-let _itemsCollapsed = true;  // 品項清單是否收合（預設收合）
-const ITEMS_COLLAPSE_THRESHOLD = 5;  // 超過幾項才啟用折疊
-const ITEMS_SHOW_WHEN_COLLAPSED = 3;  // 收合時顯示幾項
-
-function toggleItemsCollapse() { _itemsCollapsed = !_itemsCollapsed; renderItems(); }
-
 function renderItems() {
   const list = document.getElementById('itemList');
-  document.getElementById('itemCountHint').textContent = `已選 ${formItems.length} / 20 項`;
+  document.getElementById('itemCountHint').textContent = `已選 ${formItems.length} / 5 項`;
   if (!formItems.length) { list.innerHTML = ''; return; }
-  const rowHtml = (item, i) => `
+  list.innerHTML = formItems.map((item, i) => `
     <div class="item-row">
       <div class="item-info"><div class="item-name">${item.fulfill_source==='nankan'?NANKAN_BADGE_SM+' ':''}${escHtml(item.name)}</div><div class="item-code">${item.sku}</div><div class="item-stock ${item.fulfill_source==='nankan'?'ok':(item.stock > 0 ? 'ok' : 'none')}" ${item.fulfill_source==='nankan'?'style="color:#8B2A3A;"':''}>${item.fulfill_source==='nankan'?'🍷 南崁自倉出貨':'庫存 '+item.stock}</div></div>
       <div class="qty-control"><button class="qty-btn" onclick="changeQty(${i},-1)">−</button><span class="qty-num">${item.qty}</span><button class="qty-btn" onclick="changeQty(${i},1)">＋</button></div>
       <button class="item-delete" onclick="removeItem(${i})">✕</button>
-    </div>`;
-  const total = formItems.length;
-  // 品項數超過門檻才折疊；收合時只顯示前幾項
-  if (total > ITEMS_COLLAPSE_THRESHOLD && _itemsCollapsed) {
-    const shown = formItems.slice(0, ITEMS_SHOW_WHEN_COLLAPSED).map(rowHtml).join('');
-    list.innerHTML = shown + `
-      <div onclick="toggleItemsCollapse()" style="text-align:center;padding:10px;margin-top:4px;background:var(--accent-light);border:1.5px dashed var(--accent);border-radius:8px;font-size:14px;font-weight:700;color:var(--accent);cursor:pointer;">
-        ▼ 展開全部 ${total} 項（還有 ${total - ITEMS_SHOW_WHEN_COLLAPSED} 項）
-      </div>`;
-  } else {
-    list.innerHTML = formItems.map(rowHtml).join('');
-    if (total > ITEMS_COLLAPSE_THRESHOLD) {
-      list.innerHTML += `
-        <div onclick="toggleItemsCollapse()" style="text-align:center;padding:10px;margin-top:4px;background:var(--surface2);border:1.5px dashed var(--border);border-radius:8px;font-size:14px;font-weight:700;color:var(--text2);cursor:pointer;">
-          ▲ 收合品項清單
-        </div>`;
-    }
-  }
+    </div>`).join('');
 }
 
 function changeQty(i, d) {
@@ -2620,7 +2553,7 @@ async function loadMyOrders() {
     let query;
     if (role === 'admin') {
       // 管理員：全部訂單
-      query = `?order=created_at.desc&limit=500&select=*,order_items(*),stores(name,dept_code),staff(name)`;
+      query = `?order=order_no.desc&limit=500&select=*,order_items(*),stores(name),staff(name)`;
       if (listTitleEl) listTitleEl.textContent = '全部訂單';
     } else if (role === 'manager') {
       // 店長/督導：管轄門市的訂單 + 自己開的單（兼業務時不漏單）
@@ -2629,11 +2562,11 @@ async function loadMyOrders() {
       if (storeIds.length) orConds.push(`store_id.in.(${storeIds.map(i=>`"${i}"`).join(',')})`);
       orConds.push(`staff_id.eq.${currentUser.id}`);
       const orFilter = `&or=(${orConds.join(',')})`;
-      query = `?order=created_at.desc&limit=500${orFilter}&select=*,order_items(*),stores(name,dept_code),staff(name)`;
+      query = `?order=order_no.desc&limit=500${orFilter}&select=*,order_items(*),stores(name),staff(name)`;
       if (listTitleEl) listTitleEl.textContent = '管轄門市 + 我的訂單';
     } else {
       // 業務：只看自己的
-      query = `?staff_id=eq.${currentUser.id}&order=created_at.desc&limit=500&select=*,order_items(*),stores(name,dept_code)`;
+      query = `?staff_id=eq.${currentUser.id}&order=order_no.desc&limit=500&select=*,order_items(*),stores(name)`;
       if (listTitleEl) listTitleEl.textContent = '我的訂單';
     }
     const orders = await sb.get('orders', query);
@@ -2735,7 +2668,7 @@ async function loadAdminOrdersByStores(storeIds) {
     if (currentUser?.role === 'manager') orConds.push(`staff_id.eq.${currentUser.id}`);
     if (!orConds.length) { adminAllOrders = []; renderAdminOrders(); showLoading(false); return; }
     const orders = await sb.get('orders',
-      `?order=created_at.desc&limit=500&or=(${orConds.join(',')})&select=*,order_items(*),stores(name),staff(name,phone)`
+      `?order=order_no.desc&limit=500&or=(${orConds.join(',')})&select=*,order_items(*),stores(name),staff(name,phone)`
     );
     adminAllOrders = orders || [];
     renderAdminOrders();
@@ -2996,7 +2929,6 @@ function renderDetail(o, containerId, isPublic) {
         ${(o.status!=='cancelled'&&o.status!=='shipped')?`<button class="btn-status cancel" onclick="showCancelModal('${o.id}')">❌ 取消訂單</button>`:''}
         ${(o.status==='cancelled' && currentUser?.role==='admin')?`<button class="btn-status ship" style="background:#3E7C5A;color:#fff;" onclick="restoreOrder('${o.id}')">♻️ 復原訂單</button>`:''}
         ${(currentUser?.role==='admin' && (o.order_items||[]).length > 1 && o.status!=='cancelled')?`<button class="btn-status process" style="background:#7A5FA0;color:#fff;" onclick="openSplitOrder('${o.id}')">✂️ 拆分訂單</button>`:''}
-        ${(currentUser?.role==='admin')?`<button class="btn-status process" style="background:#2E7D8A;color:#fff;" onclick="openAddItem('${o.id}')">➕ 補品項</button>`:''}
         <button class="btn-status cancel" style="background:#1a1a18;color:#fff;" onclick="deleteOrder('${o.id}')">🗑️ 刪除訂單</button>
       </div>
       ${o.cancel_reason?`<div style="margin-top:10px;padding:8px 10px;background:var(--danger-light);border-radius:6px;font-size:13px;color:var(--danger);">取消原因：${escHtml(o.cancel_reason)}</div>`:''}
@@ -3179,32 +3111,11 @@ function onAdminSearch(val) {
   renderAdminOrders();
 }
 
-let adminDateFilter = '';  // 日期快速篩選（依單號日期）
-function filterByToday() {
-  const t = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));
-  const ds = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
-  adminDateFilter = ds;
-  const inp = document.getElementById('adminDateFilter'); if (inp) inp.value = ds;
-  const btn = document.getElementById('clearDateBtn'); if (btn) btn.style.display = '';
-  renderAdminOrders();
-}
-function onAdminDateFilter(val) {
-  adminDateFilter = val || '';
-  const btn = document.getElementById('clearDateBtn'); if (btn) btn.style.display = adminDateFilter ? '' : 'none';
-  renderAdminOrders();
-}
-function clearDateFilter() {
-  adminDateFilter = '';
-  const inp = document.getElementById('adminDateFilter'); if (inp) inp.value = '';
-  const btn = document.getElementById('clearDateBtn'); if (btn) btn.style.display = 'none';
-  renderAdminOrders();
-}
-
 async function loadAdminOrders(staffIdFilter, storeIdFilter) {
   showLoading(true);
   try {
     const filter = staffIdFilter ? `&staff_id=eq.${staffIdFilter}` : storeIdFilter ? `&store_id=eq.${storeIdFilter}` : '';
-    const orders = await sb.get('orders', `?order=created_at.desc&limit=500${filter}&select=*,order_items(*),stores(name,dept_code,warehouse_code),staff(name,phone)`);
+    const orders = await sb.get('orders', `?order=order_no.desc&limit=500${filter}&select=*,order_items(*),stores(name,dept_code,warehouse_code),staff(name,phone)`);
     adminAllOrders = orders || [];
     renderAdminOrders();
   } catch(e) { showToast('載入失敗', 'error'); }
@@ -3229,18 +3140,10 @@ function renderAdminOrders() {
   if (adminCurrentTab === 'nankan') {
     base = base.filter(o => isNankanOrder(o) && o.status !== 'cancelled');
   } else if (adminCurrentTab === 'pending') {
-    // 待處理：含南崁單，一起照單號排（南崁倉分頁仍另外保留）
-    base = base.filter(o => o.status === 'pending');
+    // 待處理排除南崁單（它們獨立在南崁倉分頁處理）
+    base = base.filter(o => o.status === 'pending' && !isNankanOrder(o));
   } else if (adminCurrentTab !== 'all') {
     base = base.filter(o => o.status === adminCurrentTab);
-  }
-  // 日期快速篩選（依「單號日期」：單號格式 1203-YYMMDD##### 的 YYMMDD 段）
-  if (adminDateFilter) {
-    const m = adminDateFilter.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (m) {
-      const ymd = `${m[1].slice(2)}${m[2]}${m[3]}`;  // 2026-10-05 → 261005
-      base = base.filter(o => (o.order_no || '').includes('-' + ymd));
-    }
   }
   // 搜尋關鍵字篩選（統一在這裡做）
   const q = adminSearchKeyword;
@@ -3259,19 +3162,6 @@ function renderAdminOrders() {
     el.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>${emptyMsg}</p></div>`;
     return;
   }
-  // 清單顯示：先依「日期」新→舊；同一天內依「單號」大→小。
-  // 日期來源：優先用單號內的 YYMMDD(1203-YYMMDD#####)，沒單號的(南崁/無需調撥)用銷售日。
-  const dateKey = (o) => {
-    const m = (o.order_no || '').match(/(\d{6})\d{5}$/);
-    if (m) return m[1];                              // 單號內的 YYMMDD
-    const d = (o.sale_date || o.order_date || o.created_at || '').toString().slice(0,10).replace(/-/g,'');
-    return d ? d.slice(2) : '000000';                // 轉成 YYMMDD
-  };
-  filtered.sort((a, b) => {
-    const da = dateKey(a), db = dateKey(b);
-    if (da !== db) return db.localeCompare(da);       // 日期新→舊
-    return (b.order_no || '').localeCompare(a.order_no || ''); // 同天內單號大→小
-  });
   const statusMap = { pending:'待處理', partial:'部分已拋', submitted:'已拋單', processing:'作業中', shipped:'已完成', cancelled:'已取消' };
   el.innerHTML = filtered.map(o => {
     const preview = (o.order_items||[]).map(i => `${isPreorderItem(i)?'⟨預⟩':''}${i.product_name} x${i.quantity}`).join('、');
@@ -3728,118 +3618,6 @@ async function doSplitOrder(orderId) {
   } catch(e) { showLoading(false); showToast('拆分失敗：' + e.message, 'error'); }
 }
 
-// 補漏品項：開一張新單，POS序號/營業日/業務帶原單，只放新選的漏Key品項
-let _addItemList = [];
-
-function openAddItem(orderId) {
-  if (currentUser?.role !== 'admin') { showToast('只有管理員可補漏品項', 'error'); return; }
-  const o = (typeof adminAllOrders !== 'undefined' ? adminAllOrders : []).find(x => x.id === orderId)
-         || (typeof allMyOrders !== 'undefined' ? allMyOrders : []).find(x => x.id === orderId);
-  if (!o) { showToast('找不到訂單', 'error'); return; }
-  _addItemList = [];
-  document.getElementById('addItemModal')?.remove();
-  const modal = document.createElement('div');
-  modal.id = 'addItemModal';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;';
-  modal.innerHTML = `
-    <div style="background:var(--surface);border-radius:16px;padding:20px;width:100%;max-width:460px;max-height:88vh;overflow-y:auto;box-shadow:0 12px 48px rgba(0,0,0,0.3);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <div style="font-size:17px;font-weight:800;">➕ 補漏品項</div>
-        <button onclick="document.getElementById('addItemModal').remove()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text2);">✕</button>
-      </div>
-      <div style="font-size:12px;color:var(--text2);line-height:1.6;margin-bottom:14px;">
-        原單：${escHtml(o.order_no)}　業務：${escHtml(o.staff?.name||'')}<br>
-        會建立一張<b>新單</b>補漏掉的品項，POS序號（${escHtml(o.pos_no||'無')}）、營業日、業務都沿用原單，對應 ERP 另開的新銷貨單。
-      </div>
-      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">搜尋商品加入</div>
-      <input id="addItemSearch" placeholder="輸入品名或品號搜尋..." oninput="onAddItemSearch(this.value)" autocomplete="off" style="width:100%;box-sizing:border-box;border:1.5px solid var(--border);border-radius:8px;padding:10px;font-size:14px;margin-bottom:4px;">
-      <div id="addItemResults" style="max-height:180px;overflow-y:auto;margin-bottom:12px;"></div>
-      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">已選要補的品項</div>
-      <div id="addItemSelected" style="margin-bottom:16px;"><div style="font-size:13px;color:var(--text2);padding:8px;">尚未選擇品項</div></div>
-      <button onclick="doAddItem('${orderId}')" style="width:100%;padding:13px;background:#2E7D8A;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">確認補單</button>
-    </div>`;
-  document.body.appendChild(modal);
-  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
-}
-
-function onAddItemSearch(kw) {
-  const box = document.getElementById('addItemResults');
-  if (!box) return;
-  kw = (kw||'').trim().toLowerCase();
-  if (!kw) { box.innerHTML = ''; return; }
-  const hits = allProducts.filter(p =>
-    (p.product_name||'').toLowerCase().includes(kw) || (p.sku||'').toLowerCase().includes(kw)
-  ).slice(0, 20);
-  if (!hits.length) { box.innerHTML = '<div style="font-size:13px;color:var(--text2);padding:8px;">查無商品</div>'; return; }
-  box.innerHTML = hits.map(p => `
-    <div onclick="addItemPick('${escHtml(p.sku)}')" style="padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;cursor:pointer;">
-      <div style="font-size:14px;font-weight:600;">${escHtml(p.product_name)}</div>
-      <div style="font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;">${escHtml(p.sku)}</div>
-    </div>`).join('');
-}
-
-function addItemPick(sku) {
-  const p = allProducts.find(x => x.sku === sku);
-  if (!p) return;
-  if (_addItemList.find(x => x.sku === sku)) { showToast('已在清單中', 'error'); return; }
-  _addItemList.push({ sku: p.sku, product_name: p.product_name, quantity: 1 });
-  document.getElementById('addItemSearch').value = '';
-  document.getElementById('addItemResults').innerHTML = '';
-  renderAddItemSelected();
-}
-
-function renderAddItemSelected() {
-  const box = document.getElementById('addItemSelected');
-  if (!box) return;
-  if (!_addItemList.length) { box.innerHTML = '<div style="font-size:13px;color:var(--text2);padding:8px;">尚未選擇品項</div>'; return; }
-  box.innerHTML = _addItemList.map((it, i) => `
-    <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;">
-      <div style="flex:1;min-width:0;">
-        <div style="font-size:14px;font-weight:600;">${escHtml(it.product_name)}</div>
-        <div style="font-size:12px;color:var(--text2);font-family:'DM Mono',monospace;">${escHtml(it.sku)}</div>
-      </div>
-      <input type="number" min="1" value="${it.quantity}" onchange="_addItemList[${i}].quantity=Math.max(1,parseInt(this.value)||1)" style="width:56px;padding:6px;border:1px solid var(--border);border-radius:6px;font-size:14px;text-align:center;">
-      <button onclick="_addItemList.splice(${i},1);renderAddItemSelected()" style="background:none;border:none;color:var(--danger);font-size:18px;cursor:pointer;">✕</button>
-    </div>`).join('');
-}
-
-async function doAddItem(orderId) {
-  const o = (typeof adminAllOrders !== 'undefined' ? adminAllOrders : []).find(x => x.id === orderId)
-         || (typeof allMyOrders !== 'undefined' ? allMyOrders : []).find(x => x.id === orderId);
-  if (!o) { showToast('找不到訂單', 'error'); return; }
-  if (!_addItemList.length) { showToast('請至少選一個要補的品項', 'error'); return; }
-  showLoading(true);
-  try {
-    const newNo = await generateOrderNoSafe();
-    const newOrder = {
-      order_no: newNo, sale_date: o.sale_date, delivery_date: o.delivery_date,
-      store_id: o.store_id, staff_id: o.staff_id,
-      receiver_name: o.receiver_name, receiver_phone: o.receiver_phone, receiver_address: o.receiver_address,
-      buyer_name: o.buyer_name, buyer_phone: o.buyer_phone,
-      pos_no: o.pos_no, pos_terminal: o.pos_terminal,
-      status: 'pending',
-      is_preorder: _addItemList.some(it => isPreorderable(it.sku)),
-      note: `（補漏品項，原單 ${o.order_no}）`,
-      created_at: new Date().toISOString()
-    };
-    const created = await sb.post('orders', newOrder);
-    const newId = Array.isArray(created) ? created[0].id : created.id;
-    for (const it of _addItemList) {
-      await sb.post('order_items', {
-        order_id: newId, sku: it.sku, product_name: it.product_name,
-        quantity: it.quantity,
-        fulfill_source: isNankan(it.sku) ? 'nankan' : 'wms',
-        item_type: isPreorderable(it.sku) ? 'preorder' : 'normal'
-      });
-    }
-    await logAdminAction('add_item_order', 'order', orderId, o.order_no, `補漏品項另開新單 ${newNo}（${_addItemList.map(i=>i.product_name+'x'+i.quantity).join('、')}）`);
-    showLoading(false);
-    document.getElementById('addItemModal')?.remove();
-    document.getElementById('orderDetailModal')?.remove();
-    showToast(`✅ 已補單，新單：${newNo}`, 'success');
-    loadAdminOrders(); loadMyOrders();
-  } catch(e) { showLoading(false); showToast('補單失敗：' + e.message, 'error'); }
-}
 async function restoreOrder(orderId) {
   if (currentUser?.role !== 'admin') { showToast('只有管理員可復原訂單', 'error'); return; }
   const _o = (typeof adminAllOrders !== 'undefined' ? adminAllOrders : []).find(x => x.id === orderId)
@@ -3969,7 +3747,7 @@ function onEditProductSearch(val) {
   clearTimeout(editSearchDebounce);
   const dd = document.getElementById('editProductDropdown');
   if (!val.trim()) { dd.style.display = 'none'; return; }
-  if (editFormItems.length >= 20) { showToast('最多只能選20項商品'); dd.style.display = 'none'; return; }
+  if (editFormItems.length >= 5) { showToast('最多只能選5項商品'); dd.style.display = 'none'; return; }
   editSearchDebounce = setTimeout(() => renderEditDropdown(val.trim()), 200);
 }
 
@@ -4019,7 +3797,7 @@ function renderEditDropdownItems(filtered, stockMap, inputEl, dd) {
 
 function addEditItem(sku, name, stock) {
   if (editFormItems.find(i=>i.sku===sku)) { showToast('此商品已加入'); closeEditDropdown(); return; }
-  if (editFormItems.length >= 20) { showToast('最多只能選20項商品'); return; }
+  if (editFormItems.length >= 5) { showToast('最多只能選5項商品'); return; }
   editFormItems.push({ sku, name, stock, qty: 1, fulfill_source: isNankan(sku) ? 'nankan' : 'wms' });
   renderEditItems(); closeEditDropdown();
   document.getElementById('editProductSearch').value = '';
@@ -4053,12 +3831,13 @@ function changeEditQty(i, d) {
 function removeEditItem(i) { editFormItems.splice(i, 1); renderEditItems(); }
 
 async function saveEditOrder() {
+  let liveStock = {};  // 提升至函式層級，讓下方存檔迴圈（判定預購）也讀得到
   // 送出前即時驗證庫存（南崁品不查 ibiza、不擋）
   if (editFormItems.length > 0) {
     showLoading(true);
     try {
       const checkSkus = editFormItems.filter(i => !isNankan(i.sku)).map(i => i.sku);
-      const liveStock = checkSkus.length ? await ibizaGetStock(checkSkus) : {};
+      liveStock = checkSkus.length ? await ibizaGetStock(checkSkus) : {};
       // 非白名單、非南崁品才檢查庫存不足
       const outOfStock = editFormItems.filter(i => !isNankan(i.sku) && !isPreorderable(i.sku) && (liveStock?.[i.sku] ?? null) !== null && (liveStock?.[i.sku] ?? 0) <= 0);
       if (outOfStock.length > 0) {
@@ -4314,8 +4093,6 @@ let editSlId = null;
 let slEditGroupIds = null;
 
 function initSalesLog() {
-  showToast('⚠️ 業績補登暫停使用，資料整理中，僅開放查詢舊紀錄', 'error');
-  showScreen('salesLogListScreen'); openSalesLogList(); return;
   slItems = [];
   editSlId = null;
   slEditGroupIds = null;
@@ -4363,7 +4140,7 @@ function quickSearch(keyword) {
 
 // 🍷 酒快捷：用置中彈窗列出南崁品（不依賴下拉定位，絕對顯示在螢幕中央）
 async function quickSearchNankan() {
-  if (formItems.length >= 20) { showToast('最多只能選20項商品'); return; }
+  if (formItems.length >= 5) { showToast('最多只能選5項商品'); return; }
   if (!nankanWhitelist || nankanWhitelist.size === 0) { await loadNankanWhitelist(); }
   let nankanList = allProducts.filter(p => isNankan(p.sku)).sort((a,b)=>a.sku.localeCompare(b.sku));
   if (!nankanList.length && nankanWhitelist.size > 0) {
@@ -4758,13 +4535,13 @@ function batchChangeDate() {
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;';
   modal.innerHTML = `
     <div style="background:var(--surface);border-radius:16px;padding:22px;width:100%;max-width:360px;box-shadow:0 12px 48px rgba(0,0,0,0.3);">
-      <div style="font-size:17px;font-weight:800;margin-bottom:6px;">🔢 批次編 ERP 單號</div>
-      <div style="font-size:13px;color:var(--text2);margin-bottom:16px;">將選取的 <b>${cnt}</b> 張訂單重新編號。<br>請填「Key 入 ERP 的日期」（上班日）：</div>
+      <div style="font-size:17px;font-weight:800;margin-bottom:6px;">📅 批次改日期</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px;">將選取的 <b>${cnt}</b> 張訂單，單號日期改為：</div>
       <input type="date" id="batchDateInput" value="${todayStr}" style="width:100%;box-sizing:border-box;padding:14px;font-size:16px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;cursor:pointer;margin-bottom:8px;">
-      <div style="font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.6;">格式：1203-日期(YYMMDD)+5碼流水號。依「門市代號→銷售日期」排序，全部門市一起從 <b>00001</b> 累加。</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:16px;">流水號會接續該日現有最大號往下排。</div>
       <div style="display:flex;gap:8px;">
         <button onclick="document.getElementById('batchDateModal').remove()" style="flex:1;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">取消</button>
-        <button onclick="doBatchChangeDate()" style="flex:1.4;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">確定編號</button>
+        <button onclick="doBatchChangeDate()" style="flex:1.4;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">確定修改</button>
       </div>
     </div>`;
   document.body.appendChild(modal);
@@ -4783,46 +4560,26 @@ async function doBatchChangeDate() {
   const prefix = `1203-${dateStr}`;
   showLoading(true);
   try {
-    // 流水號從 00001 開始；排序：門市代號 → 銷售日期(早到晚) → 機號 → POS序號
+    const rows = await sb.get('orders', `?order_no=like.${encodeURIComponent(prefix+'%')}&select=order_no&order=order_no.desc&limit=1`);
     let seq = 0;
+    if (rows?.length) seq = parseInt(rows[0].order_no.slice(-5)) || 0;
     const selected = adminAllOrders.filter(o => ids.includes(o.id))
-      .sort((a,b) => {
-        const da = a.stores?.dept_code || '';
-        const db = b.stores?.dept_code || '';
-        if (da !== db) return da.localeCompare(db);
-        const sa = a.sale_date || '';
-        const sb2 = b.sale_date || '';
-        if (sa !== sb2) return sa.localeCompare(sb2);
-        const ta = a.pos_terminal || '';
-        const tb = b.pos_terminal || '';
-        if (ta !== tb) return ta.localeCompare(tb);
-        // POS序號：數字比大小（補零對齊，避免 9 排在 10 後面）
-        const pa = String(a.pos_no || '').padStart(8,'0');
-        const pb = String(b.pos_no || '').padStart(8,'0');
-        return pa.localeCompare(pb);
-      });
+      .sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
     let okCount = 0;
     for (const o of selected) {
       seq += 1;
-      let finalNo = `${prefix}${String(seq).padStart(5,'0')}`;
-      // 若該號已被別張訂單占用（非本次選取者），往下跳號避免衝突
-      let guard = 0;
-      while (guard < 50) {
-        const dup = await sb.get('orders', `?order_no=eq.${encodeURIComponent(finalNo)}&id=neq.${o.id}&select=id&limit=1`);
-        if (!dup?.length) break;
-        seq += 1;
-        finalNo = `${prefix}${String(seq).padStart(5,'0')}`;
-        guard++;
-      }
+      let newNo = `${prefix}${String(seq).padStart(5,'0')}`;
+      const dup = await sb.get('orders', `?order_no=eq.${encodeURIComponent(newNo)}&id=neq.${o.id}&select=id&limit=1`);
+      if (dup?.length) { seq += 1; }
+      const finalNo = `${prefix}${String(seq).padStart(5,'0')}`;
       const r = await sb.patch('orders', o.id, { order_no: finalNo, updated_at: new Date().toISOString() });
       if (r && !r.error) okCount++;
     }
-    await logAdminAction('batch_renumber', 'order', ids[0], prefix, `批次自動編ERP單號：${okCount} 張，前綴 ${prefix}，依門市→銷售日→機號→POS序號排序，從00001起`);
     showLoading(false);
-    showToast(`✅ 已編號 ${okCount} 張訂單（${prefix}00001 起）`, 'success');
+    showToast(`✅ 已改 ${okCount} 張訂單日期為 ${input}`, 'success');
     clearSelection();
     loadAdminOrders();
-  } catch(e) { showLoading(false); showToast('批次編號失敗：' + e.message, 'error'); }
+  } catch(e) { showLoading(false); showToast('批次改日期失敗：' + e.message, 'error'); }
 }
 
 async function batchAction(action) {
@@ -5133,8 +4890,6 @@ function onStockSearch(val) {
   const list = document.getElementById('stockResultList');
   if (!val.trim()) { list.innerHTML = ''; return; }
   stockSearchDebounce2 = setTimeout(async () => {
-    // 保險：白名單若空，即時重載一次（庫存查詢才顯示得出可預購）
-    if (!preorderWhitelist || preorderWhitelist.size === 0) { await loadPreorderWhitelist(); }
     const lower = val.toLowerCase();
     const matched2 = allProducts.filter(p =>
       p.product_name?.toLowerCase().includes(lower) || p.sku?.toLowerCase().includes(lower)
@@ -5158,20 +4913,16 @@ function onStockSearch(val) {
     // 全部送 ibiza 取得即時庫存（不依賴靜態 stock）
     const stockMap = await ibizaGetStock(filtered.map(p => p.sku));
 
-    // ibiza 回傳後，依即時庫存重新排序：有庫存在上 → 可預購（無庫存但白名單）→ 無庫存在下
+    // ibiza 回傳後，依即時庫存重新排序：有庫存在上，無庫存在下
     const withStock = filtered.filter(p => (stockMap?.[p.sku] ?? 0) > 0).sort((a,b) => a.sku.localeCompare(b.sku));
-    const preOrder  = filtered.filter(p => (stockMap?.[p.sku] ?? 0) <= 0 && isPreorderable(p.sku)).sort((a,b) => a.sku.localeCompare(b.sku));
-    const noStock   = filtered.filter(p => (stockMap?.[p.sku] ?? 0) <= 0 && !isPreorderable(p.sku)).sort((a,b) => a.sku.localeCompare(b.sku));
+    const noStock   = filtered.filter(p => (stockMap?.[p.sku] ?? 0) <= 0).sort((a,b) => a.sku.localeCompare(b.sku));
 
-    list.innerHTML = [...withStock, ...preOrder, ...noStock].map(p => {
+    list.innerHTML = [...withStock, ...noStock].map(p => {
       const s = stockMap?.[p.sku] ?? 0;
-      const canPreorder = s <= 0 && isPreorderable(p.sku);
-      const color = s > 10 ? '#2a8c5a' : s > 0 ? '#c87a2a' : (canPreorder ? '#C8881C' : '#c82a2a');
-      const text = s > 0 ? `可用 ${s}` : (canPreorder ? '可預購' : '無庫存');
-      // 無庫存但可預購 → 不要半透明（它可以賣）；真的無庫存才淡化
-      const dim = (s <= 0 && !canPreorder) ? 'opacity:0.55;' : '';
+      const color = s > 10 ? '#2a8c5a' : s > 0 ? '#c87a2a' : '#c82a2a';
+      const text = s > 0 ? `可用 ${s}` : '無庫存';
       return `
-        <div style="background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center;${dim}">
+        <div style="background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center;${s<=0?'opacity:0.55;':''}">
           <div style="min-width:0;flex:1;">
             <div style="font-size:17px;font-weight:500;color:#1a1a18;">${escHtml(p.product_name)}</div>
             <div style="font-size:13px;color:#4A6058;font-family:'DM Mono',monospace;margin-top:3px;">${p.sku}</div>
@@ -5199,15 +4950,12 @@ function copyText(text) { navigator.clipboard.writeText(text).then(() => showToa
 // ═══════════════════════════════════════════
 let foItems = [];              // 品項：{sku,name,qty,amount,ship_type,proxy_store_id,proxy_store_name}
 let foSearchDebounce = null;
-let foStoresCache = [];        // 門市清單（代寄下拉用，只含啟用中）
-let foAllStoresCache = [];     // 全部門市（含停用）— 查代寄門市名用，避免停用門市顯示「未指定」
+let foStoresCache = [];        // 門市清單（代寄選門市用）
 let foEditId = null;           // 編輯中的場外單 id（null=新增）
-let foProofFile = null;        // 待上傳的匯款截圖檔案（第1張）
-let foProofUrl = null;         // 已上傳/既有的匯款截圖網址（第1張）
-let foProofFile2 = null;       // 待上傳的匯款截圖檔案（第2張）
-let foProofUrl2 = null;        // 已上傳/既有的匯款截圖網址（第2張）
+let foProofFile = null;        // 待上傳的匯款截圖檔案
+let foProofUrl = null;         // 已上傳/既有的匯款截圖網址
 
-// ── 匯款截圖①：選檔 → 預覽 ──
+// ── 匯款截圖：選檔 → 預覽 ──
 function onFoProofSelected(input) {
   const file = input.files?.[0];
   if (!file) return;
@@ -5229,30 +4977,6 @@ function clearFoProof() {
   foProofFile = null; foProofUrl = null;
   const inp = document.getElementById('foProofFile'); if (inp) inp.value = '';
   const prev = document.getElementById('foProofPreview'); if (prev) prev.innerHTML = '';
-}
-
-// ── 匯款截圖②：選檔 → 預覽 ──
-function onFoProofSelected2(input) {
-  const file = input.files?.[0];
-  if (!file) return;
-  if (!file.type.startsWith('image/')) { showToast('請選擇圖片檔', 'error'); return; }
-  if (file.size > 10 * 1024 * 1024) { showToast('圖片過大（上限 10MB）', 'error'); return; }
-  foProofFile2 = file;
-  const reader = new FileReader();
-  reader.onload = e => {
-    document.getElementById('foProofPreview2').innerHTML = `
-      <div style="position:relative;display:inline-block;">
-        <img src="${e.target.result}" style="max-width:100%;max-height:260px;border-radius:10px;border:1.5px solid var(--border);">
-        <button type="button" onclick="clearFoProof2()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer;">✕</button>
-      </div>
-      <div style="font-size:12px;color:var(--text2);margin-top:4px;">${escHtml(file.name)}（送出時上傳）</div>`;
-  };
-  reader.readAsDataURL(file);
-}
-function clearFoProof2() {
-  foProofFile2 = null; foProofUrl2 = null;
-  const inp = document.getElementById('foProofFile2'); if (inp) inp.value = '';
-  const prev = document.getElementById('foProofPreview2'); if (prev) prev.innerHTML = '';
 }
 
 // 圖片壓縮：等比例縮到最大寬/高 1600px、品質 0.85
@@ -5319,9 +5043,8 @@ async function editFieldOrder(id) {
   const o = foAllOrders.find(x=>x.id===id);
   if (!o) return;
   const isManager = currentUser?.role === 'admin' || currentUser?.role === 'manager';
-  // 只有管理員(admin)可改任何狀態；店長/督導(manager)與業務(staff)都限「待處理」才可改
-  const canEditAnyStatus = currentUser?.role === 'admin';
-  if (!canEditAnyStatus && o.status !== 'pending') { showToast('此單已進入作業中，無法修改，請洽管理員','error'); return; }
+  // 業務：限「待處理」才可改；管理員/店長：任何狀態都可改
+  if (!isManager && o.status !== 'pending') { showToast('此單已進入作業中，無法修改，請洽管理員','error'); return; }
   document.getElementById('foManageModal')?.remove();  // 若從管理視窗進來，先關閉
   showScreen('fieldScreen');
   await initFieldOrder();   // 先重置（會載門市、清空）
@@ -5348,7 +5071,7 @@ async function editFieldOrder(id) {
   setV('foPayMethod', backMap[o.payment_sub] || '');
   foOnPayMethodChange();
   setTimeout(()=>{ setV('foRemitDate', o.remit_date); setV('foTransfer5', o.transfer_last5); }, 60);
-  // 既有匯款截圖回填（第1張）
+  // 既有匯款截圖回填
   foProofFile = null;
   foProofUrl = o.payment_proof_url || null;
   if (foProofUrl) {
@@ -5357,24 +5080,13 @@ async function editFieldOrder(id) {
         <img src="${escHtml(foProofUrl)}" style="max-width:100%;max-height:260px;border-radius:10px;border:1.5px solid var(--border);">
         <button type="button" onclick="clearFoProof()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer;">✕</button>
       </div>
-      <div style="font-size:12px;color:var(--text2);margin-top:4px;">目前的匯款截圖①（可按 ✕ 移除或重新選擇覆蓋）</div>`;
-  }
-  // 既有匯款截圖回填（第2張）
-  foProofFile2 = null;
-  foProofUrl2 = o.payment_proof_url2 || null;
-  if (foProofUrl2) {
-    document.getElementById('foProofPreview2').innerHTML = `
-      <div style="position:relative;display:inline-block;">
-        <img src="${escHtml(foProofUrl2)}" style="max-width:100%;max-height:260px;border-radius:10px;border:1.5px solid var(--border);">
-        <button type="button" onclick="clearFoProof2()" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:16px;cursor:pointer;">✕</button>
-      </div>
-      <div style="font-size:12px;color:var(--text2);margin-top:4px;">目前的匯款截圖②（可按 ✕ 移除或重新選擇覆蓋）</div>`;
+      <div style="font-size:12px;color:var(--text2);margin-top:4px;">目前的匯款截圖（可按 ✕ 移除或重新選擇覆蓋）</div>`;
   }
   // 品項回填
   foItems = (o.field_order_items||[]).map(it => ({
     sku: it.sku, name: it.product_name, qty: it.quantity, amount: it.amount,
     ship_type: it.ship_type, proxy_store_id: it.proxy_store_id||'',
-    proxy_store_name: foStoreName(it.proxy_store_id)
+    proxy_store_name: foStoresCache.find(s=>s.id===it.proxy_store_id)?.name||''
   }));
   renderFoItems();
   showToast('編輯模式：修改後按確認即更新','success');
@@ -5388,11 +5100,10 @@ function formatCarrier(input) {
   input.value = body ? '/' + body : '';
 }
 
-async function initFieldOrder(keepStoreId) {
+async function initFieldOrder() {
   foItems = [];
   foEditId = null;
   clearFoProof();
-  clearFoProof2();
   ['foBuyerName','foBuyerPhone','foAddrDetail','foTaxId','foCarrier','foNote','foProductSearch','foRemitDate','foTransfer5'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
   // 場外單號：先給暫用隨機碼（TMP-日期-4碼），管理員之後改成正確鼎新銷貨單號
   const _t0 = new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));
@@ -5414,27 +5125,13 @@ async function initFieldOrder(keepStoreId) {
   foOnPayMethodChange();
   // 門市下拉
   await foLoadStores();
-  // 連續登單：保留上一張的門市
-  if (keepStoreId) {
-    const sel = document.getElementById('foStore');
-    if (sel && sel.querySelector(`option[value="${keepStoreId}"]`)) sel.value = keepStoreId;
-  }
   renderFoItems();
 }
 
-// 查門市名（含停用門市）：代寄門市若被停用，一樣要顯示得出名字
-function foStoreName(id) {
-  if (!id) return '';
-  return foAllStoresCache.find(s=>s.id===id)?.name
-      || foStoresCache.find(s=>s.id===id)?.name
-      || '';
-}
 async function foLoadStores() {
   try {
     const stores = await sb.get('stores', '?is_active=eq.true&order=name.asc');
     foStoresCache = stores || [];
-    // 另載全部門市（含停用）供查名用
-    try { foAllStoresCache = await sb.get('stores', '?select=id,name') || []; } catch(e) {}
     const sel = document.getElementById('foStore');
     if (sel) {
       sel.innerHTML = '<option value="">請選擇門市</option>' + foStoresCache.map(s=>`<option value="${s.id}">${escHtml(s.name)} 場外單</option>`).join('');
@@ -5642,66 +5339,8 @@ async function submitFieldOrder() {
     const conflict = (dup||[]).some(d => d.id !== foEditId);
     if (conflict) { showLoading(false); showToast(`單號「${orderNo}」已存在，請確認`, 'error'); return; }
   } catch(e){}
-  showLoading(false);
-
-  // 暫存通過驗證的資料，跳出確認視窗讓業務再看一眼（跟宅配單一樣）
-  pendingFoData = { orderNo, orderDate, storeId, buyerName, buyerPhone, taxId, carrier, payMethod, remitDate, transfer5, note, address };
-  showFoConfirmModal();
-}
-
-// 場外單確認視窗：把整張單攤出來讓業務再確認一次
-let pendingFoData = null;
-function showFoConfirmModal() {
-  const d = pendingFoData;
-  const storeName = foStoresCache.find(s=>s.id===d.storeId)?.name || '';
-  const payLabelMap = { atm_cash:'ATM匯款－無卡存款', atm_transfer:'ATM匯款－轉帳', store_card:'展場門市刷卡', hq_card:'總公司代刷', cod:'貨到付款' };
-  const shipMap = { picked:'現場已取', proxy:'門市代寄', delivery:'宅配' };
-  const total = foItems.reduce((s,it)=>s+(parseInt(it.amount)||0),0);
-  const itemsHtml = foItems.map(i => {
-    const proxyName = (i.ship_type==='proxy') ? '（'+(foStoreName(i.proxy_store_id)||'未選門市')+'）' : '';
-    const giftTag = (parseInt(i.amount)===0) ? ' <span style="color:#B5721A;font-weight:700;">贈品</span>' : '';
-    return `<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);">
-      <div style="flex:1;min-width:0;"><div style="font-weight:600;">${escHtml(i.name)}${giftTag}</div>
-      <div style="font-size:12px;color:var(--text2);">${shipMap[i.ship_type]||''}${escHtml(proxyName)}</div></div>
-      <div style="text-align:right;white-space:nowrap;"><div style="font-weight:700;">×${i.qty}</div><div style="font-size:13px;color:var(--accent2);">$${(parseInt(i.amount)||0).toLocaleString()}</div></div>
-    </div>`;
-  }).join('');
-  const payExtra = d.payMethod==='atm_transfer' ? `　轉帳後5碼：${escHtml(d.transfer5)}` : d.payMethod==='atm_cash' ? `　匯款日：${escHtml(d.remitDate||'')}` : '';
-  document.getElementById('foConfirmContent').innerHTML = `
-    <div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:10px;">
-      <div style="font-size:12px;color:var(--text2);margin-bottom:6px;">👤 客戶</div>
-      <div style="font-size:16px;font-weight:700;">${escHtml(d.buyerName)}　<span style="font-size:14px;font-weight:400;">${escHtml(d.buyerPhone)}</span></div>
-      ${d.address ? `<div style="font-size:13px;margin-top:5px;color:var(--accent);">${escHtml(d.address)}</div>` : '<div style="font-size:13px;margin-top:5px;color:var(--text2);">（現場取走，無地址）</div>'}
-      ${d.taxId ? `<div style="font-size:13px;margin-top:3px;">統編：${escHtml(d.taxId)}</div>` : ''}
-      ${d.carrier ? `<div style="font-size:13px;margin-top:3px;">載具：${escHtml(d.carrier)}</div>` : ''}
-    </div>
-    <div style="background:var(--surface2);border-radius:10px;padding:14px;margin-bottom:10px;">
-      <div style="font-size:12px;color:var(--text2);margin-bottom:6px;">📋 單據</div>
-      <div style="font-size:13px;">門市：${escHtml(storeName)}</div>
-      <div style="font-size:13px;">單號：${escHtml(d.orderNo)}　日期：${escHtml(d.orderDate)}</div>
-      <div style="font-size:13px;">付款：${escHtml(payLabelMap[d.payMethod]||'')}${payExtra}</div>
-      ${d.note ? `<div style="font-size:13px;margin-top:3px;color:#B5721A;">備註：${escHtml(d.note)}</div>` : ''}
-    </div>
-    <div style="background:var(--surface2);border-radius:10px;padding:14px;">
-      <div style="font-size:12px;color:var(--text2);margin-bottom:4px;">🛍 商品（${foItems.length} 項）</div>
-      ${itemsHtml}
-      <div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:4px;font-weight:800;">
-        <span>總金額</span><span style="color:var(--accent2);font-size:17px;">$${total.toLocaleString()}</span>
-      </div>
-    </div>`;
-  document.getElementById('foConfirmModal').classList.add('show');
-}
-function closeFoConfirm() { document.getElementById('foConfirmModal').classList.remove('show'); }
-
-async function doSubmitFieldOrder() {
-  closeFoConfirm();
-  const d = pendingFoData;
-  const orderNo=d.orderNo, orderDate=d.orderDate, storeId=d.storeId, buyerName=d.buyerName,
-        buyerPhone=d.buyerPhone, taxId=d.taxId, carrier=d.carrier, payMethod=d.payMethod,
-        remitDate=d.remitDate, transfer5=d.transfer5, note=d.note, address=d.address;
 
   const total = foItems.reduce((s,it)=>s+(parseInt(it.amount)||0),0);
-  showLoading(true);
   try {
     // 付款方式換算（沿用現有欄位 payment_type大類 / payment_sub顯示文字）
     const payMap = {
@@ -5718,12 +5357,6 @@ async function doSubmitFieldOrder() {
       try { proofUrl = await uploadPaymentProof(foProofFile); }
       catch(err) { showLoading(false); showToast(err.message, 'error'); return; }
     }
-    // 第2張匯款截圖
-    let proofUrl2 = foProofUrl2 || null;
-    if (foProofFile2) {
-      try { proofUrl2 = await uploadPaymentProof(foProofFile2); }
-      catch(err) { showLoading(false); showToast(err.message, 'error'); return; }
-    }
     const row = {
       order_no: orderNo, order_date: orderDate, store_id: storeId,
       buyer_name: buyerName, buyer_phone: buyerPhone, receiver_address: address,
@@ -5732,15 +5365,14 @@ async function doSubmitFieldOrder() {
       remit_date: (payMethod==='atm_cash')?remitDate:null,
       transfer_last5: (payMethod==='atm_transfer')?transfer5:null,
       payment_proof_url: proofUrl,
-      payment_proof_url2: proofUrl2,
       note: note||null
     };
     let foId;
     if (foEditId) {
       // 更新模式：不動 staff_id（保留原業務員，管理員修改不會把業務改成自己）
-      const _canEditAny = currentUser?.role === 'admin';  // 只有管理員可改作業中/完成；店長督導與業務限待處理
+      const _isMgr = currentUser?.role === 'admin' || currentUser?.role === 'manager';
       const cur = await sb.get('field_orders', `?id=eq.${foEditId}&select=status&limit=1`);
-      if (!_canEditAny && cur?.[0]?.status && cur[0].status !== 'pending') { showLoading(false); showToast('此單已進入作業中，無法修改','error'); return; }
+      if (!_isMgr && cur?.[0]?.status && cur[0].status !== 'pending') { showLoading(false); showToast('此單已進入作業中，無法修改','error'); return; }
       row.updated_at = new Date().toISOString();
       await sb.patch('field_orders', foEditId, row);
       foId = foEditId;
@@ -5764,47 +5396,11 @@ async function doSubmitFieldOrder() {
       });
     }
     showLoading(false);
-    const wasEdit = !!foEditId;
+    showToast(foEditId ? '✅ 場外單已更新！' : '✅ 場外單登記成功！', 'success');
     foEditId = null;
-    if (wasEdit) {
-      // 編輯模式：維持原本行為，回清單
-      showToast('✅ 場外單已更新！', 'success');
-      initFieldOrder();
-      setTimeout(()=>openFieldOrderList(), 500);
-    } else {
-      // 新增模式：連續登單 → 跳成功視窗，問要不要繼續登下一張（保留門市）
-      showFoDoneModal(storeId, buyerName);
-    }
+    initFieldOrder();
+    setTimeout(()=>openFieldOrderList(), 500);
   } catch(e) { showLoading(false); showToast('儲存失敗：' + e.message, 'error'); }
-}
-
-// 登記成功後：連續登單選單
-function showFoDoneModal(lastStoreId, lastBuyer) {
-  const storeName = foStoresCache.find(s=>s.id===lastStoreId)?.name || '';
-  document.getElementById('foDoneContent').innerHTML = `
-    <div style="text-align:center;padding:4px 0 10px;">
-      <div style="font-size:42px;line-height:1;margin-bottom:8px;">✅</div>
-      <div style="font-size:17px;font-weight:800;">已登記：${escHtml(lastBuyer||'')}</div>
-      <div style="font-size:13px;color:var(--text2);margin-top:4px;">門市：${escHtml(storeName)}</div>
-    </div>`;
-  // 「繼續登下一張」按鈕帶著門市
-  const contBtn = document.getElementById('foContinueBtn');
-  if (contBtn) contBtn.setAttribute('data-store', lastStoreId || '');
-  document.getElementById('foDoneModal').classList.add('show');
-}
-function foContinueNext() {
-  const storeId = document.getElementById('foContinueBtn')?.getAttribute('data-store') || '';
-  document.getElementById('foDoneModal').classList.remove('show');
-  initFieldOrder(storeId);  // 保留門市，開新空白單，停在登記頁
-  // 捲回最上方，游標準備填下一筆
-  const body = document.querySelector('#fieldScreen .form-body');
-  if (body) body.scrollTop = 0;
-  try { document.getElementById('foBuyerName')?.focus(); } catch(e){}
-}
-function foFinishList() {
-  document.getElementById('foDoneModal').classList.remove('show');
-  initFieldOrder();
-  openFieldOrderList();
 }
 
 // ── 場外單列表 ──
@@ -5813,10 +5409,8 @@ async function openFieldOrderList() {
   showScreen('fieldListScreen');
   showLoading(true);
   try {
-    // 載入全部門市（含停用）供代寄門市名顯示用
-    if (!foAllStoresCache.length) { try { foAllStoresCache = await sb.get('stores', '?select=id,name') || []; } catch(e) {} }
     const role = currentUser?.role;
-    let filter = '?order=order_no.desc&limit=500&select=*,field_order_items(*),stores!store_id(name,dept_code,warehouse_code),staff(name,erp_code)';
+    let filter = '?order=order_no.desc&limit=500&select=*,field_order_items(*),stores!store_id(name),staff(name)';
     if (role === 'admin') {}
     else if (role === 'manager') {
       // 店長/督導：管轄門市的單 + 自己開的單（兼業務時不漏單）
@@ -5867,7 +5461,7 @@ function renderFieldOrders(list) {
         const ship = shipMapS[i.ship_type] || '';
         let shipNote = '';
         if (i.ship_type === 'proxy') {
-          const pname = foStoreName(i.proxy_store_id)||'未指定門市';
+          const pname = foStoresCache.find(s=>s.id===i.proxy_store_id)?.name || '未指定門市';
           shipNote = `<span style="color:#E0A042;font-weight:700;">📮 代寄：${escHtml(pname)}</span>`;
         } else if (i.ship_type === 'delivery' || i.ship_type === 'wms' || i.ship_type === 'nankan') {
           const wh = i.actual_warehouse === 'wms' ? '委外/新竹' : i.actual_warehouse === 'nankan' ? '南崁/黑貓' : '未分倉';
@@ -5883,29 +5477,21 @@ function renderFieldOrders(list) {
       }).join('');
       const st = statusInfo[o.status] || statusInfo.pending;
       return `<tr onclick="openFieldOrderManage('${o.id}')" style="cursor:pointer;border-bottom:1px solid var(--border);" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background=''">
-        <td style="padding:12px 6px;text-align:center;vertical-align:top;" onclick="event.stopPropagation();"><input type="checkbox" class="fo-check" data-id="${o.id}" onclick="foOnCheck()" style="width:18px;height:18px;cursor:pointer;margin-top:2px;"></td>
         <td style="padding:12px 10px;font-size:14px;font-family:'DM Mono',monospace;font-weight:700;white-space:nowrap;vertical-align:top;">${escHtml(o.order_no||'')}</td>
         <td style="padding:12px 10px;font-size:14px;white-space:nowrap;vertical-align:top;">${o.order_date||''}</td>
         <td style="padding:12px 10px;font-size:15px;font-weight:700;vertical-align:top;">${escHtml(o.buyer_name||'')}<div style="font-size:13px;font-weight:400;color:var(--text2);">${escHtml(o.buyer_phone||'')}</div></td>
         <td style="padding:12px 10px;font-size:13px;color:var(--text2);vertical-align:top;">${escHtml(o.stores?.name||'')}<div>業務：${escHtml(o.staff?.name||'')}</div></td>
         <td style="padding:12px 10px;font-size:13px;max-width:260px;vertical-align:top;">${itemLines}</td>
         <td style="padding:12px 10px;font-size:15px;font-weight:800;color:var(--accent2);text-align:right;white-space:nowrap;vertical-align:top;">$${(o.total_amount||0).toLocaleString()}</td>
-        <td style="padding:12px 10px;font-size:13px;white-space:nowrap;vertical-align:top;">${escHtml(o.payment_sub||o.payment_type||'')}${(o.payment_proof_url||o.payment_proof_url2)?`<div style="font-size:12px;color:#3E7C5A;font-weight:700;">📸 有截圖${(o.payment_proof_url&&o.payment_proof_url2)?' x2':''}</div>`:''}${o.note?`<div style="font-size:13px;color:#fff;background:#D9342B;font-weight:700;border-radius:6px;padding:2px 8px;margin-top:4px;display:inline-block;">📝 有備註</div>`:''}${o.tax_id?`<div style="font-size:12px;color:var(--text2);">統編 ${escHtml(o.tax_id)}</div>`:''}</td>
+        <td style="padding:12px 10px;font-size:13px;white-space:nowrap;vertical-align:top;">${escHtml(o.payment_sub||o.payment_type||'')}${o.payment_proof_url?'<div style="font-size:12px;color:#3E7C5A;font-weight:700;">📸 有截圖</div>':''}${o.tax_id?`<div style="font-size:12px;color:var(--text2);">統編 ${escHtml(o.tax_id)}</div>`:''}</td>
         <td style="padding:12px 10px;text-align:center;white-space:nowrap;vertical-align:top;"><span style="display:inline-block;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:700;color:${st.color};background:${st.bg};">${st.label}</span></td>
       </tr>`;
     }).join('');
     el.innerHTML = `
-      <div id="foSelectBar" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:0 8px 8px;background:var(--accent-light);border:1.5px solid var(--accent);border-radius:10px;">
-        <span style="font-weight:800;color:var(--accent);">已選 <span id="foSelCount">0</span> 張</span>
-        <button onclick="foBatchRenumberModal()" style="padding:8px 16px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">✏️ 批次改單號</button>
-        <button onclick="foExportSelectedErp()" style="padding:8px 16px;background:#3A6EA5;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;">📤 匯鼎新（選取）</button>
-        <button onclick="foClearSelection()" style="padding:8px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:14px;cursor:pointer;font-family:inherit;">清除選取</button>
-      </div>
       <div style="overflow-x:auto;padding:0 8px 20px;">
         <table style="width:100%;border-collapse:collapse;background:var(--surface);border-radius:10px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,0.06);">
           <thead>
             <tr style="background:var(--surface2);border-bottom:2px solid var(--border);">
-              <th style="padding:12px 6px;text-align:center;white-space:nowrap;"><input type="checkbox" onclick="foToggleAll(this.checked)" style="width:18px;height:18px;cursor:pointer;"></th>
               <th style="padding:12px 10px;font-size:13px;text-align:left;white-space:nowrap;">單號</th>
               <th style="padding:12px 10px;font-size:13px;text-align:left;white-space:nowrap;">日期</th>
               <th style="padding:12px 10px;font-size:13px;text-align:left;">客戶</th>
@@ -5930,7 +5516,7 @@ function renderFieldOrders(list) {
     const preview = items.map(i => {
       let note = '';
       if (i.ship_type === 'proxy') {
-        const pname = foStoreName(i.proxy_store_id)||'未指定';
+        const pname = foStoresCache.find(s=>s.id===i.proxy_store_id)?.name || '未指定';
         note = ` <span style="color:#E0A042;font-weight:700;">📮${escHtml(pname)}</span>`;
       } else if (i.ship_type==='delivery'||i.ship_type==='wms'||i.ship_type==='nankan') {
         const courier = i.actual_warehouse === 'nankan' ? '黑貓' : i.actual_warehouse === 'wms' ? '新竹' : '';
@@ -5958,109 +5544,6 @@ function renderFieldOrders(list) {
       ${o.status!=='pending' ? `<div style="margin-top:6px;font-size:11px;color:var(--text2);">🔒 ${st.label}，內容已鎖定，如需修改請洽管理員</div>` : ''}
     </div>`;
   }).join('');
-}
-
-// ── 場外單批次選取 ──
-function foSelectedIds() {
-  return [...document.querySelectorAll('.fo-check:checked')].map(c => c.getAttribute('data-id'));
-}
-function foOnCheck() {
-  const n = foSelectedIds().length;
-  const bar = document.getElementById('foSelectBar');
-  const cnt = document.getElementById('foSelCount');
-  if (cnt) cnt.textContent = n;
-  if (bar) bar.style.display = n > 0 ? 'flex' : 'none';
-}
-function foToggleAll(checked) {
-  document.querySelectorAll('.fo-check').forEach(c => { c.checked = checked; });
-  foOnCheck();
-}
-function foClearSelection() {
-  document.querySelectorAll('.fo-check').forEach(c => { c.checked = false; });
-  const head = document.querySelector('#fieldOrdersList thead input[type=checkbox]');
-  if (head) head.checked = false;
-  foOnCheck();
-}
-function foExportSelectedErp() {
-  const ids = foSelectedIds();
-  if (!ids.length) { showToast('請先勾選場外單', 'error'); return; }
-  const sel = foAllOrders.filter(o => ids.includes(o.id));
-  if (!confirm(`要匯出勾選的 ${sel.length} 張場外單成鼎新客戶訂單格式嗎？`)) return;
-  exportFieldErpExcel(sel);
-}
-
-// 批次改單號：勾選多張 → 逐筆填新單號 → 一次存檔
-function foBatchRenumberModal() {
-  const ids = foSelectedIds();
-  if (!ids.length) { showToast('請先勾選場外單', 'error'); return; }
-  const sel = foAllOrders.filter(o => ids.includes(o.id));
-  const rows = sel.map(o => `
-    <tr style="border-bottom:1px solid var(--border);">
-      <td style="padding:8px 6px;font-size:13px;vertical-align:top;">
-        <div style="font-family:'DM Mono',monospace;font-weight:700;">${escHtml(o.order_no||'')}</div>
-        <div style="font-size:12px;color:var(--text2);">${escHtml(o.buyer_name||'')} · ${o.order_date||''}</div>
-      </td>
-      <td style="padding:8px 6px;vertical-align:top;">
-        <input class="fo-newno" data-id="${o.id}" value="${escHtml(o.order_no||'')}" placeholder="2301-..." style="width:100%;min-width:150px;padding:8px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:'DM Mono',monospace;">
-      </td>
-    </tr>`).join('');
-  const modal = document.createElement('div');
-  modal.id = 'foRenumberModal';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
-  modal.innerHTML = `
-    <div style="background:var(--surface);border-radius:var(--radius);padding:20px;width:100%;max-width:520px;max-height:85vh;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);">
-      <div style="font-size:18px;font-weight:800;margin-bottom:6px;">✏️ 批次改單號（${sel.length} 張）</div>
-      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;">把每張場外單的單號改成鼎新正確銷貨單號，改完一次存檔。</div>
-      <div style="overflow-y:auto;flex:1;border:1px solid var(--border);border-radius:8px;">
-        <table style="width:100%;border-collapse:collapse;">
-          <thead><tr style="background:var(--surface2);position:sticky;top:0;">
-            <th style="padding:8px 6px;font-size:12px;text-align:left;">原單號 / 客戶</th>
-            <th style="padding:8px 6px;font-size:12px;text-align:left;">新單號</th>
-          </tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-      <div style="display:flex;gap:10px;margin-top:16px;">
-        <button onclick="document.getElementById('foRenumberModal').remove()" style="flex:1;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;font-size:15px;cursor:pointer;font-family:inherit;">取消</button>
-        <button onclick="foBatchRenumberSave()" style="flex:1;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">存檔</button>
-      </div>
-    </div>`;
-  document.body.appendChild(modal);
-  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
-}
-
-async function foBatchRenumberSave() {
-  const inputs = [...document.querySelectorAll('#foRenumberModal .fo-newno')];
-  // 收集有變動的單
-  const changes = [];
-  const seen = {};
-  for (const inp of inputs) {
-    const id = inp.getAttribute('data-id');
-    const newNo = inp.value.trim();
-    const orig = foAllOrders.find(o => o.id === id);
-    if (!newNo) { showToast('有單號是空的，請填寫', 'error'); return; }
-    if (seen[newNo]) { showToast('有重複的新單號：' + newNo, 'error'); return; }
-    seen[newNo] = true;
-    if (orig && newNo !== orig.order_no) changes.push({ id, newNo });
-  }
-  if (!changes.length) { showToast('沒有變更的單號', 'error'); document.getElementById('foRenumberModal')?.remove(); return; }
-
-  document.getElementById('foRenumberModal')?.remove();
-  showLoading(true);
-  let ok = 0, fail = 0;
-  for (const c of changes) {
-    try {
-      // 檢查新單號是否已被別張占用
-      const dup = await sb.get('field_orders', `?order_no=eq.${encodeURIComponent(c.newNo)}&id=neq.${c.id}&select=id&limit=1`);
-      if (dup && dup.length) { fail++; continue; }
-      await sb.patch('field_orders', c.id, { order_no: c.newNo, updated_at: new Date().toISOString() });
-      ok++;
-    } catch(e) { fail++; console.error('renumber error', c, e); }
-  }
-  showLoading(false);
-  showToast(`✅ 已改 ${ok} 張${fail ? `，失敗 ${fail} 張（單號重複或錯誤）` : ''}`, fail ? 'error' : 'success');
-  foClearSelection();
-  openFieldOrderList();
 }
 
 // 管理員/店長：場外單處理（改單號、狀態、宅配品項分倉+追蹤碼）
@@ -6097,7 +5580,7 @@ function openFieldOrderManage(id) {
   const payExtra = o.remit_date ? `　匯款日：${o.remit_date}` : (o.transfer_last5 ? `　轉帳後5碼：${o.transfer_last5}` : '');
   // 完整明細（給管理員照著打鼎新）
   const detailRows = items.map((it,idx) => {
-    const proxyName = it.proxy_store_id ? (foStoreName(it.proxy_store_id)) : '';
+    const proxyName = it.proxy_store_id ? (foStoresCache.find(s=>s.id===it.proxy_store_id)?.name||'') : '';
     const shipTxt = shipMap[it.ship_type] || '' ;
     const whTxt = it.actual_warehouse==='wms' ? '（WMS/新竹）' : it.actual_warehouse==='nankan' ? '（南崁/黑貓）' : '';
     return `<tr style="border-bottom:1px solid var(--border);">
@@ -6125,15 +5608,12 @@ function openFieldOrderManage(id) {
         <tbody>${detailRows}</tbody>
       </table>
       <div style="text-align:right;font-size:15px;font-weight:800;color:var(--accent2);margin-top:8px;">總額 $${(o.total_amount||0).toLocaleString()}</div>
-      ${(o.payment_proof_url || o.payment_proof_url2) ? `
+      ${o.payment_proof_url ? `
         <div style="margin-top:10px;border-top:1px dashed var(--border);padding-top:8px;">
           <div style="font-size:12px;font-weight:700;margin-bottom:6px;">📸 匯款截圖（點擊放大）</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${o.payment_proof_url ? `<img src="${escHtml(o.payment_proof_url)}" onclick="window.open('${escHtml(o.payment_proof_url)}','_blank')" style="max-width:48%;max-height:200px;border-radius:8px;border:1.5px solid var(--border);cursor:zoom-in;">` : ''}
-          ${o.payment_proof_url2 ? `<img src="${escHtml(o.payment_proof_url2)}" onclick="window.open('${escHtml(o.payment_proof_url2)}','_blank')" style="max-width:48%;max-height:200px;border-radius:8px;border:1.5px solid var(--border);cursor:zoom-in;">` : ''}
-          </div>
+          <img src="${escHtml(o.payment_proof_url)}" onclick="window.open('${escHtml(o.payment_proof_url)}','_blank')" style="max-width:100%;max-height:200px;border-radius:8px;border:1.5px solid var(--border);cursor:zoom-in;">
         </div>` : ''}
-      ${o.note?`<div style="font-size:16px;color:#D9342B;font-weight:700;margin-top:6px;border-top:1px dashed var(--border);padding-top:6px;"><b>備註：</b>${escHtml(o.note)}</div>`:''}
+      ${o.note?`<div style="font-size:12px;color:var(--text2);margin-top:6px;border-top:1px dashed var(--border);padding-top:6px;"><b>備註：</b>${escHtml(o.note)}</div>`:''}
     </div>`;
   const modal = document.createElement('div');
   modal.id = 'foManageModal';
@@ -6161,7 +5641,7 @@ function openFieldOrderManage(id) {
       <button onclick="saveFieldOrderManage('${id}')" style="width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:10px;">儲存</button>
 
       <div style="display:flex;gap:8px;margin-top:10px;">
-        ${(currentUser?.role === 'admin' || o.status === 'pending') ? `<button onclick="editFieldOrder('${id}')" style="flex:1;padding:11px;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;">✏️ 修改完整內容</button>` : ''}
+        <button onclick="editFieldOrder('${id}')" style="flex:1;padding:11px;background:var(--surface2);border:1.5px solid var(--border);border-radius:8px;font-size:14px;font-weight:700;color:var(--text);cursor:pointer;font-family:inherit;">✏️ 修改完整內容</button>
         <button onclick="deleteFieldOrder('${id}')" style="flex:1;padding:11px;background:#FBEAEA;border:1.5px solid var(--danger);border-radius:8px;font-size:14px;font-weight:700;color:var(--danger);cursor:pointer;font-family:inherit;">🗑 刪除此單</button>
       </div>
     </div>`;
@@ -6272,199 +5752,12 @@ function exportFieldOrderCSV() {
   foAllOrders.forEach(o => {
     const items = o.field_order_items || [{}];
     items.forEach(it => {
-      const proxyName = it.proxy_store_id ? (foStoreName(it.proxy_store_id)) : '';
+      const proxyName = it.proxy_store_id ? (foStoresCache.find(s=>s.id===it.proxy_store_id)?.name||'') : '';
       rows.push([o.order_no,o.order_date,o.stores?.name||'',o.staff?.name||'',o.buyer_name,o.buyer_phone,o.receiver_address||'',o.tax_id||'',o.invoice_carrier||'',it.product_name||'',it.sku||'',it.quantity||'',it.amount||'',shipMap[it.ship_type]||'',proxyName,whMap[it.actual_warehouse]||'',it.tracking_no||'',o.payment_sub||o.payment_type||'',o.remit_date||'',o.transfer_last5||'',o.total_amount||'',stMap[o.status]||'待處理',o.note||'']);
     });
   });
   const csv = '\uFEFF' + rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
   const a = document.createElement('a'); a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download = `場外單_${new Date().toISOString().slice(0,10)}.csv`; a.click();
-}
-
-// ═══════════════════════════════════════════
-// 匯出鼎新客戶訂單格式（場外單→2201 通路訂單批次轉入）
-// 每張場外單一個 Excel，打包成 zip
-// ═══════════════════════════════════════════
-async function exportFieldErpExcel(orders) {
-  if (!orders || !orders.length) { showToast('沒有可匯出的場外單', 'error'); return; }
-  if (typeof XLSX === 'undefined' || typeof JSZip === 'undefined') { showToast('匯出元件載入中，請稍候再試', 'error'); return; }
-
-  // 確保門市代號表已載入（代寄門市倉別、現場取門市倉別要用）
-  if (!foStoresCache.length) {
-    try { foStoresCache = await sb.get('stores', '?select=*') || []; } catch(e) {}
-  }
-  const storeById = (id) => foStoresCache.find(s => s.id === id) || {};
-
-  // 付款方式 → 鼎新付款條件代號
-  const payCondMap = {
-    atm_cash:   'S0001',  // ATM匯款－無卡存款 → 匯款
-    atm_transfer:'S0001', // ATM匯款－轉帳 → 匯款
-    store_card: 'S0006',  // 展場門市刷卡 → 現場刷卡公司打單
-    hq_card:    'S0002',  // 總公司代刷 → 信用卡
-    cod:        'S0003'   // 貨到付款
-  };
-
-  // 檢查門市鼎新代號是否齊全（開單門市 + 有用到的代寄門市）
-  const missing = [];
-  orders.forEach(o => {
-    const own = o.stores || storeById(o.store_id) || {};
-    if (!own.dept_code) { const nm = own.name || o.store_id; if (!missing.includes(nm+'（部門代號）')) missing.push(nm+'（部門代號）'); }
-    (o.field_order_items || []).forEach(it => {
-      if (it.ship_type === 'picked' && !own.warehouse_code) { const nm = own.name || o.store_id; if (!missing.includes(nm+'（倉別）')) missing.push(nm+'（倉別）'); }
-      if (it.ship_type === 'proxy') {
-        const ps = storeById(it.proxy_store_id);
-        if (!ps.warehouse_code) { const nm = ps.name || '代寄門市'; if (!missing.includes(nm+'（倉別）')) missing.push(nm+'（倉別）'); }
-      }
-    });
-  });
-  if (missing.length) { showToast('下列門市尚未設定鼎新代號：' + missing.join('、'), 'error'); return; }
-
-  showLoading(true);
-  try {
-    const zip = new JSZip();
-    const today = new Date();
-    const dateStr = `${today.getFullYear()}${String(today.getMonth()+1).padStart(2,'0')}${String(today.getDate()).padStart(2,'0')}`;
-
-    // ★ 欄位位置完全照鼎新「業務場外單」格式設定（A~Z）★
-    // 鼎新設定：第2列開始讀入、連續4列空白表結束 → 第1列是標題列
-    // 單頭 A-V（每個品項列都放一樣，避免被當空列結束）；單身 W-Z
-    // 空欄：E、R（鼎新沒押欄位）
-    // 欄位對應表（每格注解＝鼎新欄位編號）：
-    const headers = [
-      '訂單單別',       // A  TC001 單別（固定2201）
-      '通路訂單編號',   // B  TC093 通路訂單編號（場外單號）
-      '訂單日期',       // C  TC003 訂單日期 YMD
-      '客戶代號',       // D  TC004 客戶代號（手機）
-      '',               // E  （空，鼎新未押）
-      '部門代號',       // F  TC005 部門代號
-      '業務人員',       // G  TC006 業務人員
-      '出貨廠別',       // H  TC007 出貨廠別（固定00）
-      '交易幣別',       // I  TC008 交易幣別（NTD）
-      '匯率',           // J  TC009 匯率（1）
-      '付款條件',       // K  TC014 付款條件
-      '連絡人',         // L  TC018 連絡人
-      '收貨人',         // M  TC055 收貨人
-      '聯絡電話(一)',   // N  TC094 聯絡電話(一)
-      '行動電話',       // O  TC067 行動電話
-      '送貨地址(一)',   // P  TC010 送貨地址(一)
-      '統一編號',       // Q  TC124 統一編號
-      '',               // R  （空，鼎新未押；發票聯數為固定值7）
-      '載具類別號碼',   // S  TC135 載具類別號碼
-      '載具顯碼ID',     // T  TC133 載具顯碼ID
-      '載具隱碼ID',     // U  TC138 載具隱碼ID
-      '備註',           // V  TC015 備註
-      '品號',           // W  TD004 品號
-      '品名',           // X  TD005 品名
-      '庫別',           // Y  TD007 庫別
-      '訂單數量'        // Z  TD008 訂單數量
-    ];
-
-    let fileCount = 0;
-    for (const o of orders) {
-      const own = o.stores || storeById(o.store_id) || {};
-      const carrier = (o.invoice_carrier || '').trim();
-      const hasCarrier = !!carrier;
-      const items = (o.field_order_items && o.field_order_items.length) ? o.field_order_items : [{}];
-
-      // 單頭值（每個品項列都放一樣）
-      const H = {
-        type: '2201',                                    // A
-        srcNo: o.order_no || '',                         // B
-        date: (o.order_date || '').replace(/-/g,'/'),    // C  YYYY/MM/DD
-        custNo: (o.buyer_phone || '').replace(/\D/g,''), // D  客戶代號＝手機
-        dept: own.dept_code || '',                       // F
-        sales: o.staff?.erp_code || '',                  // G
-        factory: '00',                                   // H
-        cur: 'NTD',                                      // I
-        rate: '1',                                       // J
-        payCond: payCondMap[o.payment_type] || '',       // K
-        contact: o.buyer_name || '',                     // L  連絡人
-        receiver: o.buyer_name || '',                    // M  收貨人
-        tel: o.buyer_phone || '',                        // N  聯絡電話(一)
-        mobile: o.buyer_phone || '',                     // O  行動電話
-        addr: o.receiver_address || '',                  // P  送貨地址
-        taxId: o.tax_id || '',                           // Q  統一編號
-        carrierType: hasCarrier ? '3J0002' : '',         // S  載具類別號碼
-        carrierShow: hasCarrier ? carrier : '',          // T  載具顯碼ID
-        carrierHide: hasCarrier ? carrier : '',          // U  載具隱碼ID
-        note: o.note || ''                               // V  備註
-      };
-
-      const rows = [headers];
-      items.forEach((it) => {
-        // 單身：庫別（每品項各自帶）
-        let wh = '';
-        if (it.ship_type === 'picked') wh = own.warehouse_code || '';            // 現場已取 → 開單門市倉
-        else if (it.ship_type === 'proxy') wh = storeById(it.proxy_store_id).warehouse_code || ''; // 門市代寄 → 代寄門市倉
-        else wh = 'B0003';                                                       // 宅配 → B0003
-
-        const qty = parseInt(it.quantity, 10) || 0;
-
-        rows.push([
-          H.type,        // A 單別
-          H.srcNo,       // B 通路訂單編號
-          H.date,        // C 訂單日期
-          H.custNo,      // D 客戶代號
-          '',            // E （空）
-          H.dept,        // F 部門代號
-          H.sales,       // G 業務人員
-          H.factory,     // H 出貨廠別
-          H.cur,         // I 交易幣別
-          H.rate,        // J 匯率
-          H.payCond,     // K 付款條件
-          H.contact,     // L 連絡人
-          H.receiver,    // M 收貨人
-          H.tel,         // N 聯絡電話(一)
-          H.mobile,      // O 行動電話
-          H.addr,        // P 送貨地址
-          H.taxId,       // Q 統一編號
-          '',            // R （空）
-          H.carrierType, // S 載具類別號碼
-          H.carrierShow, // T 載具顯碼ID
-          H.carrierHide, // U 載具隱碼ID
-          H.note,        // V 備註
-          it.sku || '',          // W 品號
-          it.product_name || '', // X 品名
-          wh,                    // Y 庫別
-          qty                    // Z 訂單數量
-        ]);
-      });
-
-      const ws = XLSX.utils.aoa_to_sheet(rows);
-      ws['!cols'] = headers.map(h => ({ wch: Math.max(8, (h||'').length * 2 + 4) }));
-      const wb = XLSX.utils.book_new();
-      const safeNo = (o.order_no || ('order'+fileCount)).replace(/[\\/?*:[\]]/g,'');
-      XLSX.utils.book_append_sheet(wb, ws, safeNo.slice(0,28));
-      const wbout = XLSX.write(wb, { bookType:'xlsx', type:'array' });
-      zip.file(`${safeNo}.xlsx`, wbout);
-      fileCount++;
-    }
-
-    const blob = await zip.generateAsync({ type:'blob' });
-    const url = URL.createObjectURL(blob);
-    const a2 = document.createElement('a');
-    a2.href = url;
-    a2.download = `鼎新客戶訂單_場外單_${dateStr}_共${fileCount}張.zip`;
-    a2.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-
-    showLoading(false);
-    showToast(`✅ 已匯出 ${fileCount} 張客戶訂單`, 'success');
-  } catch(e) {
-    showLoading(false);
-    showToast('匯出失敗：' + e.message, 'error');
-    console.error('exportFieldErpExcel error', e);
-  }
-}
-
-// 匯出目前清單篩選後的場外單（鼎新客戶訂單格式）
-function exportFieldErpAll() {
-  const q = (document.getElementById('foSearchInput')?.value||'').trim().toLowerCase();
-  let list = foAllOrders;
-  if (foCurrentStatus !== 'all') list = list.filter(o => (o.status||'pending') === foCurrentStatus);
-  if (q) list = list.filter(o => (o.buyer_name||'').toLowerCase().includes(q) || (o.buyer_phone||'').includes(q) || (o.order_no||'').toLowerCase().includes(q));
-  if (!list.length) { showToast('目前篩選結果沒有場外單', 'error'); return; }
-  if (!confirm(`要匯出目前清單的 ${list.length} 張場外單成鼎新客戶訂單格式嗎？`)) return;
-  exportFieldErpExcel(list);
 }
 
 function escHtml(str) { return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
