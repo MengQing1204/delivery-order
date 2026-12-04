@@ -3022,7 +3022,10 @@ function renderDetail(o, containerId, isPublic) {
           html += `<div style="padding:10px 14px 2px;font-size:12px;font-weight:800;color:#8B2A3A;background:#fbf5f6;border-top:${wmsItems.length?'1px solid var(--border)':'none'};">📦 南崁自倉 · 黑貓宅急便（${nankanItems.length} 項）</div>`;
           html += nankanItems.map(i => renderItemRow(i, true)).join('');
           if (o.tracking_number_nankan) {
-            html += `<div class="detail-row"><div class="detail-row-label">黑貓單號</div><div class="detail-row-value" style="font-family:'DM Mono',monospace;font-weight:700;color:#8B2A3A;">${escHtml(o.tracking_number_nankan)} <button onclick="openTCATTracking('${escHtml(o.tracking_number_nankan)}')" style="margin-left:6px;padding:2px 8px;background:#8B2A3A;color:#fff;border:none;border-radius:5px;font-size:11px;cursor:pointer;">查件</button></div></div>`;
+            // 可能是多個單號（用 / 或 , 隔開）→ 拆開，每個各自一行＋查件按鈕
+            const nankanNos = String(o.tracking_number_nankan).split(/[\/,，、\s]+/).map(s=>s.trim()).filter(Boolean);
+            const nosHtml = nankanNos.map((no,idx) => `<div style="display:flex;align-items:center;gap:6px;${idx>0?'margin-top:5px;':''}"><span style="font-family:'DM Mono',monospace;font-weight:700;color:#8B2A3A;">${nankanNos.length>1?`<span style="color:var(--text2);font-weight:600;">${idx+1}.</span> `:''}${escHtml(no)}</span><button onclick="openTCATTracking('${escHtml(no)}')" style="padding:2px 8px;background:#8B2A3A;color:#fff;border:none;border-radius:5px;font-size:11px;cursor:pointer;">查件</button></div>`).join('');
+            html += `<div class="detail-row"><div class="detail-row-label">黑貓單號${nankanNos.length>1?`（${nankanNos.length} 件）`:''}</div><div class="detail-row-value">${nosHtml}</div></div>`;
           }
           if (isAdmin && o.status!=='cancelled' && nankanItems.some(i=>!i.nankan_shipped)) {
             html += `<div style="padding:10px 14px;"><button onclick="registerNankanShipping('${o.id}')" style="width:100%;padding:11px;background:#8B2A3A;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;">📦 登記南崁出貨（填黑貓單號）</button><div style="font-size:11px;color:var(--text2);text-align:center;margin-top:4px;">南崁倉自行叫黑貓出貨後，於此登記托運單號</div></div>`;
