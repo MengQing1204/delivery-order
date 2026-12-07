@@ -1387,6 +1387,30 @@ async function ibizaGetStock(skus) {
 }
 
 // ════════════════════════════════════════
+// 📋 查「已登記未拋」數量（防超賣：預扣用）
+// 只查你們自己的 Supabase（不碰 ibiza、不耗固定 IP 次數）
+// 規則：order_items.pushed=false  +  所屬訂單 status 為 pending/partial  +  委外倉(非南崁)
+// 回傳 { sku: 已登記未拋的數量總和 }
+// ════════════════════════════════════════
+async function getReservedQty(skus) {
+  const reserved = {};
+  if (!skus || !skus.length) return reserved;
+  try {
+    // 用 order_items 關聯 orders，只取未拋、且訂單狀態為 pending/partial 的委外倉品項
+    // PostgREST：orders!inner 內關聯 + 篩選訂單狀態；排除南崁(fulfill_source=nankan)
+    const rows = await sb.get('order_items',
+      `?pushed=eq.false&fulfill_source=neq.nankan&select=sku,quantity,orders!inner(status)&orders.status=in.(pending,partial)`
+    );
+    (rows || []).forEach(r => {
+      const sku = r.sku;
+      if (!sku) return;
+      reserved[sku] = (reserved[sku] || 0) + (Number(r.quantity) || 0);
+    });
+  } catch(e) { console.log('getReservedQty error', e); }
+  return reserved;
+}
+
+// ════════════════════════════════════════
 // 商品自動同步
 // ════════════════════════════════════════
 async function syncProducts() {
@@ -1464,26 +1488,47 @@ function onProductSearch(val) {
   searchDebounce = setTimeout(() => renderDropdownFromLocal(val.trim()), 200);
 }
 
-function renderDropdown(filtered, stockMap, inputEl) {
+function renderDropdown(filtered, stockMap, inputEl, reservedMap) {
   const dd = document.getElementById('productDropdown');
   const sm = stockMap || {};  // null 保護：南崁快捷傳 null 時避免讀屬性爆錯
-  // 排序：南崁自倉品 → 有庫存 → 可預購（白名單無庫存）→ 無庫存鎖住，各段內按品號
+  const rm = reservedMap || {};  // 已登記未拋數量
+  // 可賣數 = 倉庫庫存 − 已登記未拋（防超賣）；南崁品不適用
+  const avail = (p) => Math.max(0, (sm[p.sku] ?? 0) - (rm[p.sku] ?? 0));
+  // 排序：南崁自倉品 → 有可賣 → 可預購（白名單可賣0）→ 售完鎖住，各段內按品號
   const nankan = filtered.filter(p=>isNankan(p.sku)).sort((a,b)=>a.sku.localeCompare(b.sku));
-  const inStock = filtered.filter(p=>!isNankan(p.sku) && (sm[p.sku]??0)>0).sort((a,b)=>a.sku.localeCompare(b.sku));
-  const preOrder = filtered.filter(p=>!isNankan(p.sku) && (sm[p.sku]??0)<=0 && isPreorderable(p.sku)).sort((a,b)=>a.sku.localeCompare(b.sku));
-  const locked = filtered.filter(p=>!isNankan(p.sku) && (sm[p.sku]??0)<=0 && !isPreorderable(p.sku)).sort((a,b)=>a.sku.localeCompare(b.sku));
+  const inStock = filtered.filter(p=>!isNankan(p.sku) && avail(p)>0).sort((a,b)=>a.sku.localeCompare(b.sku));
+  const preOrder = filtered.filter(p=>!isNankan(p.sku) && avail(p)<=0 && isPreorderable(p.sku)).sort((a,b)=>a.sku.localeCompare(b.sku));
+  const locked = filtered.filter(p=>!isNankan(p.sku) && avail(p)<=0 && !isPreorderable(p.sku)).sort((a,b)=>a.sku.localeCompare(b.sku));
   const list = stockMap ? [...nankan, ...inStock, ...preOrder, ...locked] : filtered;
   dd.innerHTML = `<div class="product-dropdown-header"><span>🔍 選擇商品（${list.length}）</span><span onclick="closeDropdown()" style="cursor:pointer;font-size:20px;">✕</span></div>` + list.map(p => {
     const nankanItem = isNankan(p.sku);
-    const stock = stockMap ? (sm[p.sku] ?? 0) : (p.stock ?? 0);
-    const canPreorder = stock <= 0 && isPreorderable(p.sku);
+    const warehouse = stockMap ? (sm[p.sku] ?? 0) : (p.stock ?? 0);  // 倉庫實際庫存
+    const reserved = rm[p.sku] ?? 0;                                 // 已登記未拋
+    const sellable = stockMap ? Math.max(0, warehouse - reserved) : warehouse;  // 真正可賣
+    const canPreorder = sellable <= 0 && isPreorderable(p.sku);
     // 南崁品：不看 ibiza 庫存，永遠可選，顯示「南崁出貨」
-    const stockClass = nankanItem ? 'ok' : (stock > 10 ? 'ok' : stock > 0 ? 'low' : (canPreorder ? 'low' : 'none'));
-    const stockText = nankanItem ? '🍷 南崁出貨' : (stock > 0 ? `可用 ${stock}` : (canPreorder ? '可預購' : '無庫存'));
-    // 南崁品永遠可選；白名單內無庫存品 → 可選（預購）；清單外無庫存 → 維持鎖住
-    const disabled = (!nankanItem && stock <= 0 && !canPreorder) ? 'style="opacity:0.5;pointer-events:none;"' : '';
+    const stockClass = nankanItem ? 'ok' : (sellable > 10 ? 'ok' : sellable > 0 ? 'low' : (canPreorder ? 'low' : 'none'));
+    // 顯示：可賣數 + （倉庫X／已登記Y）明細，讓業務看得懂為什麼只剩這些
+    let stockText;
+    if (nankanItem) {
+      stockText = '🍷 南崁出貨';
+    } else if (sellable > 0) {
+      stockText = reserved > 0
+        ? `可用 ${sellable} <span style="font-weight:600;color:#8a8172;font-size:11px;">· 倉庫 ${warehouse}／已登記 ${reserved}</span>`
+        : `可用 ${sellable}`;
+    } else if (canPreorder) {
+      stockText = reserved > 0
+        ? `可預購 <span style="font-weight:600;color:#8a8172;font-size:11px;">· 倉庫 ${warehouse}／已登記 ${reserved}（售完）</span>`
+        : '可預購';
+    } else {
+      stockText = reserved > 0
+        ? `已售完 <span style="font-weight:600;color:#8a8172;font-size:11px;">· 倉庫 ${warehouse}／已登記 ${reserved}</span>`
+        : '無庫存';
+    }
+    // 南崁品永遠可選；白名單內可賣0品 → 可選（預購）；清單外可賣0 → 鎖住
+    const disabled = (!nankanItem && sellable <= 0 && !canPreorder) ? 'style="opacity:0.5;pointer-events:none;"' : '';
     const stockStyle = nankanItem ? 'color:#8B2A3A;' : '';
-    return `<div class="product-option" onclick="addItem('${escHtml(p.sku)}','${escHtml(p.product_name)}',${nankanItem?999:stock})" ${disabled}>
+    return `<div class="product-option" onclick="addItem('${escHtml(p.sku)}','${escHtml(p.product_name)}',${nankanItem?999:sellable})" ${disabled}>
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
         <div style="min-width:0;flex:1;"><div class="pname" style="white-space:normal;line-height:1.4;">${nankanItem?NANKAN_BADGE_SM+' ':''}${escHtml(p.product_name)}</div><div class="pcode">${p.sku}</div></div>
         <div class="pstock ${stockClass}" style="flex-shrink:0;${stockStyle}">${stockText}</div>
@@ -1508,8 +1553,13 @@ async function renderDropdownFromLocal(q) {
       <div class="pstock" style="color:#4A6058;">查詢中...</div>
     </div></div>`).join('');
   positionDropdown(inputEl, dd); dd.style.display = 'block';
-  const stockMap = await ibizaGetStock(filtered.map(p => p.sku));
-  if (dd.style.display !== 'none') renderDropdown(filtered, stockMap || {}, inputEl);
+  // 同時查「翔得捷庫存」與「已登記未拋數量」→ 算出真正可賣（防超賣）
+  const wmsSkus = filtered.filter(p => !isNankan(p.sku)).map(p => p.sku);
+  const [stockMap, reservedMap] = await Promise.all([
+    ibizaGetStock(filtered.map(p => p.sku)),
+    getReservedQty(wmsSkus)
+  ]);
+  if (dd.style.display !== 'none') renderDropdown(filtered, stockMap || {}, inputEl, reservedMap || {});
 }
 
 function addItem(sku, name, stock) {
@@ -4931,17 +4981,30 @@ function onStockSearch(val) {
         <div id="stock_${p.sku}" style="font-size:15px;font-weight:700;color:#4A6058;flex-shrink:0;margin-left:12px;">查詢中...</div>
       </div>`).join('');
 
-    // 全部送 ibiza 取得即時庫存（不依賴靜態 stock）
-    const stockMap = await ibizaGetStock(filtered.map(p => p.sku));
+    // 同時查即時庫存 + 已登記未拋（已登記只算委外倉品）
+    const wmsSkus2 = filtered.filter(p => !isNankan(p.sku)).map(p => p.sku);
+    const [stockMap, reservedMap] = await Promise.all([
+      ibizaGetStock(filtered.map(p => p.sku)),
+      getReservedQty(wmsSkus2)
+    ]);
+    const rm = reservedMap || {};
+    // 可賣數 = 倉庫 − 已登記（南崁品不扣）
+    const sellableOf = (p) => isNankan(p.sku) ? (stockMap?.[p.sku] ?? 0) : Math.max(0, (stockMap?.[p.sku] ?? 0) - (rm[p.sku] ?? 0));
 
-    // ibiza 回傳後，依即時庫存重新排序：有庫存在上，無庫存在下
-    const withStock = filtered.filter(p => (stockMap?.[p.sku] ?? 0) > 0).sort((a,b) => a.sku.localeCompare(b.sku));
-    const noStock   = filtered.filter(p => (stockMap?.[p.sku] ?? 0) <= 0).sort((a,b) => a.sku.localeCompare(b.sku));
+    // 依「可賣數」重新排序：可賣>0 在上，售完在下
+    const withStock = filtered.filter(p => sellableOf(p) > 0).sort((a,b) => a.sku.localeCompare(b.sku));
+    const noStock   = filtered.filter(p => sellableOf(p) <= 0).sort((a,b) => a.sku.localeCompare(b.sku));
 
     list.innerHTML = [...withStock, ...noStock].map(p => {
-      const s = stockMap?.[p.sku] ?? 0;
+      const warehouse = stockMap?.[p.sku] ?? 0;
+      const reserved = isNankan(p.sku) ? 0 : (rm[p.sku] ?? 0);
+      const s = Math.max(0, warehouse - reserved);  // 可賣數
       const color = s > 10 ? '#2a8c5a' : s > 0 ? '#c87a2a' : '#c82a2a';
-      const text = s > 0 ? `可用 ${s}` : '無庫存';
+      let text = s > 0 ? `可用 ${s}` : '無庫存';
+      if (reserved > 0) {
+        text = (s > 0 ? `可用 ${s}` : '已售完') +
+          ` <span style="font-weight:600;color:#8a8172;font-size:12px;">· 倉庫 ${warehouse}／已登記 ${reserved}</span>`;
+      }
       return `
         <div style="background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center;${s<=0?'opacity:0.55;':''}">
           <div style="min-width:0;flex:1;">
