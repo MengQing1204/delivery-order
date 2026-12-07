@@ -1395,18 +1395,22 @@ async function ibizaGetStock(skus) {
 async function getReservedQty(skus) {
   const reserved = {};
   if (!skus || !skus.length) return reserved;
+  const add = (sku, qty) => { if (sku) reserved[sku] = (reserved[sku] || 0) + (Number(qty) || 0); };
   try {
-    // 用 order_items 關聯 orders，只取未拋、且訂單狀態為 pending/partial 的委外倉品項
-    // PostgREST：orders!inner 內關聯 + 篩選訂單狀態；排除南崁(fulfill_source=nankan)
+    // ① 一般宅配單：未拋(pushed=false) + 訂單狀態 pending/partial + 委外倉(非南崁)
     const rows = await sb.get('order_items',
       `?pushed=eq.false&fulfill_source=neq.nankan&select=sku,quantity,orders!inner(status)&orders.status=in.(pending,partial)`
     );
-    (rows || []).forEach(r => {
-      const sku = r.sku;
-      if (!sku) return;
-      reserved[sku] = (reserved[sku] || 0) + (Number(r.quantity) || 0);
-    });
-  } catch(e) { console.log('getReservedQty error', e); }
+    (rows || []).forEach(r => add(r.sku, r.quantity));
+  } catch(e) { console.log('getReservedQty(orders) error', e); }
+  try {
+    // ② 場外單宅配：ship_type=delivery 且 尚未回填宅配單號(tracking_no 空) → 等同「已登記未拋翔得捷」
+    //    （場外單無 pushed 欄位，流程上「翔得捷出貨後才回填 tracking_no」，故空 = 還沒拋出扣庫存）
+    const foRows = await sb.get('field_order_items',
+      `?ship_type=eq.delivery&or=(tracking_no.is.null,tracking_no.eq.)&select=sku,quantity`
+    );
+    (foRows || []).forEach(r => add(r.sku, r.quantity));
+  } catch(e) { console.log('getReservedQty(field_orders) error', e); }
   return reserved;
 }
 
@@ -5273,15 +5277,22 @@ function onFoProductSearch(val) {
     const dd2 = document.getElementById('foProductDropdown');
     const inputEl = document.getElementById('foProductSearch');
     if (!filtered.length) { dd2.innerHTML = `<div class="product-option"><div class="pname">找不到「${escHtml(val)}」相關商品</div></div>`; positionDropdown(inputEl, dd2); dd2.style.display='block'; return; }
-    // 先顯示「查詢中」，再查 ibiza 委外倉庫存（南崁品不查）
-    foRenderDropdownList(filtered, inputEl, dd2, null);
+    // 先顯示「查詢中」，再查 ibiza 委外倉庫存（南崁品不查）＋已登記未拋
+    foRenderDropdownList(filtered, inputEl, dd2, null, {});
     const querySkus = filtered.filter(p => !isNankan(p.sku)).map(p => p.sku);
-    let stockMap = {};
-    try { stockMap = querySkus.length ? (await ibizaGetStock(querySkus)) || {} : {}; } catch(e) {}
-    foRenderDropdownList(filtered, inputEl, dd2, stockMap);
+    let stockMap = {}, reservedMap = {};
+    try {
+      [stockMap, reservedMap] = await Promise.all([
+        querySkus.length ? ibizaGetStock(querySkus) : Promise.resolve({}),
+        querySkus.length ? getReservedQty(querySkus) : Promise.resolve({})
+      ]);
+      stockMap = stockMap || {}; reservedMap = reservedMap || {};
+    } catch(e) {}
+    foRenderDropdownList(filtered, inputEl, dd2, stockMap, reservedMap);
   }, 200);
 }
-function foRenderDropdownList(list, inputEl, dd, stockMap) {
+function foRenderDropdownList(list, inputEl, dd, stockMap, reservedMap) {
+  const rm = reservedMap || {};
   dd.innerHTML = list.map(p => {
     const nankanItem = isNankan(p.sku);
     let stockHtml;
@@ -5290,9 +5301,17 @@ function foRenderDropdownList(list, inputEl, dd, stockMap) {
     } else if (stockMap === null) {
       stockHtml = '<div class="pstock" style="color:var(--text2);flex-shrink:0;font-size:11px;">查庫存中…</div>';
     } else {
-      const stk = stockMap[p.sku] ?? null;
-      if (stk === null) stockHtml = '<div class="pstock none" style="flex-shrink:0;">－</div>';
-      else stockHtml = `<div class="pstock ${stk>10?'ok':stk>0?'low':'none'}" style="flex-shrink:0;">委外倉 ${stk}</div>`;
+      const warehouse = stockMap[p.sku] ?? null;
+      if (warehouse === null) stockHtml = '<div class="pstock none" style="flex-shrink:0;">－</div>';
+      else {
+        const reserved = rm[p.sku] ?? 0;
+        const sellable = Math.max(0, warehouse - reserved);  // 可賣 = 委外倉 − 已登記未拋
+        if (reserved > 0) {
+          stockHtml = `<div class="pstock ${sellable>10?'ok':sellable>0?'low':'none'}" style="flex-shrink:0;text-align:right;">可用 ${sellable}<div style="font-size:10px;font-weight:600;color:#8a8172;">委外倉 ${warehouse}／已登記 ${reserved}</div></div>`;
+        } else {
+          stockHtml = `<div class="pstock ${warehouse>10?'ok':warehouse>0?'low':'none'}" style="flex-shrink:0;">委外倉 ${warehouse}</div>`;
+        }
+      }
     }
     return `<div class="product-option" onclick="foAddItem('${escHtml(p.sku)}','${escHtml(p.product_name)}')">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
