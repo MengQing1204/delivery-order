@@ -1415,6 +1415,54 @@ async function getReservedQty(skus) {
 }
 
 // ════════════════════════════════════════
+// 🛡️ 送出前「最後一道」即時檢查（防同時送單超賣）
+// items: [{sku, name/product_name, qty/quantity, fulfill_source, item_type}]
+// 只檢查「委外倉現貨」品項（南崁不檢查、預購品不檢查）
+// 回傳 { ok:true } 或 { ok:false, msg:'...' }
+// ════════════════════════════════════════
+async function checkStockBeforeSubmit(items) {
+  // 取出要檢查的委外倉現貨品（排除南崁、排除預購）
+  const toCheck = (items || []).filter(it => {
+    const sku = it.sku;
+    if (!sku || isNankan(sku)) return false;
+    const fs = it.fulfill_source;
+    if (fs === 'nankan') return false;
+    // 預購品（白名單且無庫存才會被標 preorder）不受可用數限制
+    if ((it.item_type || '') === 'preorder') return false;
+    return true;
+  });
+  if (!toCheck.length) return { ok: true };
+  const skus = [...new Set(toCheck.map(it => it.sku))];
+  try {
+    const [stockMap, reservedMap] = await Promise.all([ ibizaGetStock(skus), getReservedQty(skus) ]);
+    const sm = stockMap || {}, rm = reservedMap || {};
+    const short = [];
+    // 同一 SKU 在這張單可能出現多列，合併需求量
+    const needBySku = {};
+    toCheck.forEach(it => { needBySku[it.sku] = (needBySku[it.sku]||0) + (Number(it.qty ?? it.quantity) || 0); });
+    for (const sku of Object.keys(needBySku)) {
+      const warehouse = sm[sku] ?? 0;
+      const reserved = rm[sku] ?? 0;
+      const sellable = Math.max(0, warehouse - reserved);
+      const need = needBySku[sku];
+      // 可預購品（白名單、售完）放行，由預購流程處理
+      if (sellable < need && !(sellable <= 0 && isPreorderable(sku))) {
+        const nm = (toCheck.find(it => it.sku === sku)?.name) || (toCheck.find(it => it.sku === sku)?.product_name) || sku;
+        short.push(`${nm}：需 ${need}，可用僅 ${sellable}`);
+      }
+    }
+    if (short.length) {
+      return { ok: false, msg: '⚠️ 庫存不足，剛剛可能已被其他業務訂走：\n\n' + short.join('\n') + '\n\n請重新確認庫存後再送出。' };
+    }
+    return { ok: true };
+  } catch(e) {
+    console.log('checkStockBeforeSubmit error', e);
+    // 查詢失敗時不擋（避免因網路問題擋住正常下單），但記錄 log
+    return { ok: true };
+  }
+}
+
+// ════════════════════════════════════════
 // 商品自動同步
 // ════════════════════════════════════════
 async function syncProducts() {
@@ -2249,6 +2297,9 @@ async function doSubmitOrder() {
   closeConfirm();
   const d = pendingOrderData;
   showLoading(true);
+  // 🛡️ 送出前最後檢查：委外倉現貨可用量是否足夠（防同時送單超賣）
+  const stockCheck = await checkStockBeforeSubmit(formItems);
+  if (!stockCheck.ok) { showLoading(false); alert(stockCheck.msg); return; }
   try {
     const deliveryDate = document.getElementById('deliveryDate')?.value || null;
     const saleDate = document.getElementById('saleDate')?.value || null;
@@ -5442,6 +5493,18 @@ async function submitFieldOrder() {
     const conflict = (dup||[]).some(d => d.id !== foEditId);
     if (conflict) { showLoading(false); showToast(`單號「${orderNo}」已存在，請確認`, 'error'); return; }
   } catch(e){}
+
+  // 🛡️ 送出前最後檢查（只在「新增」時）：宅配(delivery)品項的委外倉可用量是否足夠
+  //    編輯時這張單的品項已算在已登記池內，重複檢查會誤擋自己，故略過
+  if (!foEditId) {
+    const deliveryItems = foItems
+      .filter(it => it.ship_type === 'delivery' && !isNankan(it.sku))
+      .map(it => ({ sku: it.sku, name: it.name, qty: it.qty, fulfill_source: 'wms' }));
+    if (deliveryItems.length) {
+      const foCheck = await checkStockBeforeSubmit(deliveryItems);
+      if (!foCheck.ok) { showLoading(false); alert(foCheck.msg); return; }
+    }
+  }
 
   const total = foItems.reduce((s,it)=>s+(parseInt(it.amount)||0),0);
   try {
