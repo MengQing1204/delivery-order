@@ -274,7 +274,8 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
       <span id="badgeField" style="display:none;background:#D9534F;color:#fff;font-size:12px;font-weight:800;min-width:22px;height:22px;border-radius:11px;padding:0 6px;align-items:center;justify-content:center;margin-right:4px;"></span>
       <div style="font-size:18px;color:#4A6058;">›</div>
     </div>
-    <div onclick="showScreen('salesLogScreen');initSalesLog();" style="background:#fff;border-radius:10px;padding:12px 16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);cursor:pointer;display:flex;align-items:center;gap:12px;">
+    <!-- 業績補登已關閉，首頁不顯示（如需重新開啟，將下方 display:none 移除即可） -->
+    <div onclick="showScreen('salesLogScreen');initSalesLog();" style="display:none;background:#fff;border-radius:10px;padding:12px 16px;box-shadow:0 2px 12px rgba(0,0,0,0.08);cursor:pointer;align-items:center;gap:12px;">
       <div style="width:36px;height:36px;background:#e0e8f8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">📊</div>
       <div style="flex:1;">
         <div style="font-size:13px;font-weight:700;color:#1a1a18;">業績補登</div>
@@ -396,18 +397,17 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
         </div>
         <div style="flex:1;min-width:200px;background:#fff;border:1px solid #C0392B;border-radius:8px;padding:10px 12px;">
           <div style="color:#C0392B;font-weight:700;font-size:14px;margin-bottom:3px;">⚠️ 忘記輸入代號？</div>
-          <div style="font-size:13px;line-height:1.6;color:#333;">不論宅配或自取，都到「業績補登」補打。</div>
+          <div style="font-size:13px;line-height:1.6;color:#333;">請聯絡管理員（孟青）協助處理。</div>
         </div>
       </div>
     </div>
 
     <!-- 三大功能 -->
     <div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,0.06);">
-      <div style="font-size:16px;font-weight:800;color:#1A3A28;margin-bottom:10px;">📋 三大功能</div>
+      <div style="font-size:16px;font-weight:800;color:#1A3A28;margin-bottom:10px;">📋 主要功能</div>
       <div style="font-size:14px;line-height:1.7;color:#333;">
         <div style="margin-bottom:8px;"><b style="color:#3A6A52;">📦 宅配訂單</b>　商品要宅配到府時，登打收件人、地址、品項。只管送貨，不算業績。</div>
-        <div style="margin-bottom:8px;"><b style="color:#3A6A52;">🔍 庫存查詢</b>　結帳前查商品即時庫存，避免賣到沒貨。</div>
-        <div><b style="color:#3A6A52;">📊 業績補登</b>　忘記在 POS 輸入員工代號時，事後補金額、補個人業績。</div>
+        <div><b style="color:#3A6A52;">🔍 庫存查詢</b>　結帳前查商品即時庫存，避免賣到沒貨。</div>
       </div>
     </div>
 
@@ -420,18 +420,6 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
         <li>填訂購人、收件人姓名電話，地址選縣市→區→詳細（含「號」）</li>
         <li>可用快捷鍵（拼圖/寢具/晶瓷畫/毯/大書/涼被）或搜尋品名加入商品</li>
         <li>填 POS 序號、備註，確認送出</li>
-      </ol>
-    </div>
-
-    <!-- 業績補登步驟 -->
-    <div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,0.06);">
-      <div style="font-size:16px;font-weight:800;color:#C0392B;margin-bottom:10px;">📊 業績補登怎麼填</div>
-      <ol style="margin:0;padding-left:22px;font-size:14px;line-height:1.8;color:#333;">
-        <li>首頁點「業績補登」→「＋ 新增補登」</li>
-        <li>選門市、POS 交易日期</li>
-        <li>填機號（富邦選 001/002/003）與 POS 序號</li>
-        <li>用快捷鍵或關鍵字選商品，填金額（要和 POS 一致）</li>
-        <li>備註後儲存</li>
       </ol>
     </div>
 
@@ -455,20 +443,20 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
       <div style="font-size:16px;font-weight:800;color:#1A3A28;margin-bottom:12px;">❓ 常見問題 Q&amp;A</div>
       <div style="font-size:14px;line-height:1.65;">
         <div style="padding:8px 0;border-bottom:1px solid #eef2ee;">
-          <div style="font-weight:700;color:#3A6A52;margin-bottom:2px;">Q1：我賣了直銷商品，業績沒算到我？</div>
-          <div style="color:#444;">結帳時很可能沒輸入「員工代號」。請到「業績補登」，輸入門市、POS 交易日期、序號、品名與金額補回來。</div>
+          <div style="font-weight:700;color:#3A6A52;margin-bottom:2px;">Q1：什麼商品要算個人業績？</div>
+          <div style="color:#444;">「直銷商品」會計算個人業績，所以 POS 結帳一定要輸入員工代號。現場直銷的拼圖、寢具、晶瓷畫等都算個人業績。</div>
         </div>
         <div style="padding:8px 0;border-bottom:1px solid #eef2ee;">
-          <div style="font-weight:700;color:#3A6A52;margin-bottom:2px;">Q2：什麼商品要算個人業績？</div>
-          <div style="color:#444;">「直銷商品」會計算個人業績，所以結帳一定要輸入員工代號。現場直銷的拼圖、寢具、晶瓷畫等都算個人業績。</div>
-        </div>
-        <div style="padding:8px 0;border-bottom:1px solid #eef2ee;">
-          <div style="font-weight:700;color:#3A6A52;margin-bottom:2px;">Q3：直銷商品客人要宅配，業績怎麼算？</div>
+          <div style="font-weight:700;color:#3A6A52;margin-bottom:2px;">Q2：直銷商品客人要宅配，業績怎麼算？</div>
           <div style="color:#444;">業績看 POS 有沒有輸入員工代號，跟宅配無關。POS 輸入完員工代號後，再到「宅配訂單」登配送資料，兩者分開處理。</div>
         </div>
         <div style="padding:8px 0;border-bottom:1px solid #eef2ee;">
-          <div style="font-weight:700;color:#3A6A52;margin-bottom:2px;">Q4：宅配訂單和業績補登有什麼不同？</div>
-          <div style="color:#444;">宅配訂單＝送貨登記，沒金額、不算業績；業績補登＝忘記輸入員工代號時補金額、補業績。是兩件事，該做哪個就做哪個。</div>
+          <div style="font-weight:700;color:#3A6A52;margin-bottom:2px;">Q3：下單時「可用」「倉庫」「已登記」是什麼意思？</div>
+          <div style="color:#444;">搜商品會顯示「可用 N · 倉庫 X／已登記 Y」。<b>倉庫</b>＝倉庫實際數量，<b>已登記</b>＝已被別人訂走還沒出的量，<b>可用</b>＝你真正還能賣的。<b>下單認「可用」就對了</b>，可用 0 代表賣完、無法送出。</div>
+        </div>
+        <div style="padding:8px 0;border-bottom:1px solid #eef2ee;">
+          <div style="font-weight:700;color:#3A6A52;margin-bottom:2px;">Q4：送出時跳「庫存不足」怎麼辦？</div>
+          <div style="color:#444;">代表商品剛剛被其他業務訂走了。請重新確認庫存後再送出，避免超賣。</div>
         </div>
         <div style="padding:8px 0;border-bottom:1px solid #eef2ee;">
           <div style="font-weight:700;color:#3A6A52;margin-bottom:2px;">Q5：搜尋商品找不到品項？</div>
@@ -491,7 +479,7 @@ body { font-family: 'Noto Sans TC', sans-serif; background: var(--bg); color: va
 
     <!-- 一句話 -->
     <div style="background:linear-gradient(135deg,#1A3A28,#3A6A52);color:#fff;border-radius:12px;padding:16px;text-align:center;font-size:14px;line-height:1.7;">
-      一句話記住：<br><b style="color:#F2C75B;">賣直銷 → POS 輸入員工代號（宅配/自取都要）</b><br>要宅配 → 登宅配訂單　｜　忘了輸入 → 業績補登
+      一句話記住：<br><b style="color:#F2C75B;">賣直銷 → POS 輸入員工代號（宅配/自取都要）</b><br>要宅配 → 登宅配訂單，下單認「可用」數量
     </div>
 
     <div style="text-align:center;color:#999;font-size:12px;margin-top:16px;">如有疑問請洽管理員（孟青）</div>
